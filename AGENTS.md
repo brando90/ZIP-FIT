@@ -21,7 +21,7 @@ Also read `~/agent-sync/PRIORITIES.md`, `~/agent-sync/coding/STATE.md`, and the 
 2. **Verification & opt-in QA (Hard Rule 3):** Run deterministic checks (`python3 -m pytest -v`, `python3 example2.py`, `cmp -s CLAUDE.md AGENTS.md`, `git diff --check`, secret scan) on every change before pushing. Model-reviewer QA (`light QA`, `mid QA` / `qa`, `mega QA`) runs **only** when Brando explicitly asks for it.
 3. **No secrets in Git (Hard Rule 1):** Load tokens (`HF_TOKEN`, `~/keys/master_hf_token.txt`, etc.) at runtime only; never commit API keys or HuggingFace tokens. Inspect staged diffs before committing.
 4. **Preserve frozen paper/submission packages:** Do not alter `paper_latex/DMLR_2026_ZipFit/`, `paper_latex/TMLR_2026_ZipFit/`, `experiments/01_dmlr_submission/`, or `experiments/03_tmlr_submission/` unless explicitly instructed.
-5. **Responses (Hard Rules 4, 5, 10 & Trigger Rules 41, 79):** Keep replies short, results-first, spell-checked (`Miranda`), expand acronyms on first use, and close substantive replies with `[p N/10]` next steps, `**Snapshot:**`, and `**TLDR-end:** [ZIP-FIT: <task>] ...`.
+5. **Responses (Hard Rules 4, 10 & Trigger Rules 41, 79):** Keep replies short, results-first, spell-checked (`Miranda`), expand acronyms on first use, and close substantive replies with `[p N/10]` next steps and `**TLDR-end:** [ZIP-FIT: <task>] ...`.
 
 ## Project Overview
 
