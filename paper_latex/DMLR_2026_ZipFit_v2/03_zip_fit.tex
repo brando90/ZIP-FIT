@@ -31,9 +31,9 @@ with $\mathrm{NCD}(x_i, x'_j) \defeq 0$ if $\max(C(x_i), C(x'_j)) = 0$, where $x
 \subsection{The Length-Ratio Ceiling Proposition}
 A critical property of Eq.~(\ref{eq:ncd}) is its structural dependence on sequence length and container framing when a source pool contains both short and long documents:
 
-\begin{proposition}[Length-Ratio Ceiling and Header Floor of Lossless NCD]
+\begin{proposition}[Length-Ratio Ceiling and Header Floor of NCD]
 \label{prop:length_ceiling}
-On any input $s$, decompose its compressed byte length as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
+For any input $s$, decompose its compressed byte length as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
 \begin{enumerate}
     \item \emph{(Exact decomposition \& unrelated-strings header floor)} Pairwise similarity satisfies the exact identity
     \begin{equation}

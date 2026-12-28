@@ -1,0 +1,31 @@
+%% title: TMLR \#10742 Review Forensics, Denominator Proof of n=164 HumanEval Overlap, and 5-Phase Revision Plan (11-29-2026)
+%% result-date: 11-29-2026
+%% result-time: 17:20
+%% experiment: 09_tmlr_10742_major_revision_start_29Nov2026
+%% headline: Archived TMLR \#10742 (4/4 audience interest, Reject w/ Major Revision) and proved legacy HumanEval evaluated all n=164 tasks (50\% target overlap).
+
+\subsection*{Bottom line}
+Archiving the verbatim OpenReview record for Transactions on Machine Learning Research (TMLR) submission \texttt{\#10742} (\texttt{R6xyADAmh5}) alongside repository forensics established that while all three reviewers (\texttt{6hRP}, \texttt{gHwi}, \texttt{Rh92}) and Action Editor Yen-Chang Hsu (\texttt{qYmT}) voted \texttt{Yes} on audience interest ($4/4$), legacy HumanEval Pass@$k$ tables scored all $n=164$ tasks (overlapping $82$ selection targets by $50\%$, confirmed via exact integer denominators $25/164 = 15.24\%$, $928/4920 = 18.86\%$ and \texttt{read\_problems()} in \texttt{experiments/rebuttals/zipfit/ft\_and\_eval.py}), single-seed Full Fine-Tuning (FT) margins over Low-rank gradiEnt Similarity Search (LESS; $+0.80\,\text{pp}$) and Data Selection via Importance Resampling (DSIR; $+0.88\,\text{pp}$) lay within binomial noise ($\text{SE}_{\text{diff}} = \pm 4.28\,\text{pp}$), and legacy Lean~4 Pass@$k$ helper scripts contained broken exception and averaging paths.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r l@{}}
+\toprule
+Legacy Gemma2-2B Comparison & Raw $\Delta$ (pp) & Exact Fraction ($164$ or $4920$) & Indep.\ $\text{SE}_{\text{diff}}$ (pp) & Audit Finding \\ \midrule
+Full FT Pass@1: ZIP-FIT ($18.86\%$) vs.\ LESS ($18.06\%$) & $+0.80$ & $928/4920$ vs.\ $889/4920$ & $\pm 4.28$ ($z=+0.19$) & Single-seed tie; $50\%$ split overlap \\
+Full FT Pass@1: ZIP-FIT ($18.86\%$) vs.\ DSIR ($17.98\%$) & $+0.88$ & $928/4920$ vs.\ $885/4920$ & $\pm 4.28$ ($z=+0.21$) & Single-seed tie; $50\%$ split overlap \\
+Full FT Pass@10: ZIP-FIT ($41.78\%$) vs.\ DSIR ($44.27\%$) & $-2.49$ & $n=164$, $30$ samples/task & $\pm 5.47$ ($z=-0.46$) & DSIR ahead on Pass@10 \\
+4-bit QLoRA Pass@1: ZIP-FIT ($12.19\%$) vs.\ DSIR ($9.14\%$) & $+3.05$ & $20/164$ vs.\ $15/164$ & $\pm 3.40$ ($z=+0.90$) & McNemar $p \ge 0.0625$ \\
+4-bit QLoRA Pass@1: ZIP-FIT ($12.19\%$) vs.\ Base/D4 ($6.09\%$) & $+6.10$ & $20/164$ vs.\ $10/164$ & $\pm 3.16$ ($z=+1.93$) & Inflated by $82$-task target exposure \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Historical audit only; no new fine-tuning runs were executed in Experiment~09.
+  \item Defined the gated 16-item revision roadmap executed subsequently in Experiments~10--16.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Sources: \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/09_tmlr_10742_major_revision_start_29Nov2026/README.md}, \texttt{REVISION\_PLAN.md}, and \texttt{openreview\_tmlr\_10742/tmlr\_10742\_reviews\_raw.md} (commit \texttt{c96de83}).
+\end{itemize}

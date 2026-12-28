@@ -1,0 +1,32 @@
+%% title: Qwen2.5-1.5B Lean 4 ProofNet\# Autoformalization Length-Control and autoImplicit Sensitivity Study (12-03-2026)
+%% result-date: 12-03-2026
+%% result-time: 03:05
+%% experiment: 12_lean4_autoformalization_length_control_start_02Dec2026
+%% headline: H\_AF NOT SUPPORTED at 1.5B floor (2.78\%--2.89\% faithful@1: +0.59 pp [-0.25,+1.65] default / +0.72 pp [-0.09,+1.74] strict no-autoImplicit vs LMR), though strict compile@1 beats LMR by +2.96 pp [+1.52,+4.43].
+
+\subsection*{Bottom line}
+Across $21/21$ runs ($7$ arms $\times 3$ seeds, \texttt{Qwen/Qwen2.5-1.5B} LoRA $r=64$, $1{,}998{,}848$ tokens) evaluated on ProofNet\#-test ($n=186$, Lean~4 v4.18 + Mathlib over $34{,}107$ unique candidates plus blinded \texttt{Qwen3.6-27B} semantic faithfulness judge), \texttt{zipfit\_gzip\_l6} beats \texttt{bm25} on \texttt{faithful@1} ($+1.74\,\text{pp}$ $[+0.54, +3.21]$ default; $+1.88\,\text{pp}$ $[+0.73, +3.30]$ with \texttt{set\_option autoImplicit false}), but its \texttt{faithful@1} margin over \texttt{length\_matched\_random} is inconclusive ($+0.59\,\text{pp}$ $[-0.25, +1.65]$ default; $+0.72\,\text{pp}$ $[-0.09, +1.74]$ strict \texttt{autoImplicit false}) due to the $\sim 2\%$--$3\%$ $1.5\text{B}$ capability floor. Notably, disabling Lean's \texttt{autoImplicit} closed the unbound-identifier negative control ($1/5 \to 0/5$ compiled) and revealed a significant secondary \texttt{compile@1} advantage for \texttt{zipfit\_gzip\_l6} over \texttt{length\_matched\_random} ($+2.96\,\text{pp}$ $[+1.52, +4.43]$), motivating the $7\text{B}$ powered rerun in Experiment~13.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Method ($1.5\text{B}$ LoRA, $3$ Seeds) & \texttt{faithful@1} Default [95\% CI] & \texttt{compile@1} Default [95\% CI] & \texttt{faithful@1} (\texttt{noAI}) & \texttt{compile@1} (\texttt{noAI}) \\ \midrule
+\texttt{dsir} & $3.12\%$ $[1.45, 5.09]$ & $18.46\%$ $[14.71, 22.31]$ & $2.72\%$ & $13.30\%$ \\
+\texttt{zipfit\_gzip\_l6} & $2.89\%$ $[1.22, 4.84]$ & $16.67\%$ $[13.03, 20.39]$ & $2.78\%$ & $13.49\%$ \\
+\texttt{gzip\_level0\_control} & $2.63\%$ $[1.08, 4.53]$ & $15.70\%$ $[12.24, 19.35]$ & $2.51\%$ & $12.28\%$ \\
+\texttt{length\_matched\_random} & $2.29\%$ $[0.99, 3.89]$ & $15.00\%$ $[11.61, 18.51]$ & $2.06\%$ & $10.54\%$ \\
+\texttt{random} & $1.77\%$ $[0.70, 3.12]$ & $11.77\%$ $[8.87, 14.93]$ & $1.56\%$ & $8.26\%$ \\
+\texttt{bm25} & $1.15\%$ $[0.41, 2.06]$ & $8.12\%$ $[6.18, 10.22]$ & $0.90\%$ & $5.18\%$ \\
+Untuned \texttt{base} & $0.00\%$ $[0.00, 0.00]$ & $0.05\%$ $[0.00, 0.16]$ & $0.00\%$ & $0.05\%$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Severe $1.5\text{B}$ capability floor ($\le 3.12\%$ \texttt{faithful@1}, only $17$--$29/186$ solved problems across seeds); resolved at $7\text{B}$ scale in Experiments~13 and~15.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Stanford Network Analysis Project (SNAP) \texttt{skampere3}; Lean~4 v4.18 + Mathlib; \texttt{Qwen3.6-27B} judge ($98.9\%$ gold positive, $0.0\%$ cross-problem negative, $1.3\%$ unparsed); \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/12_lean4_autoformalization_length_control_start_02Dec2026/results.md} (commits \texttt{66b9f69}, \texttt{2cc91ba}).
+\end{itemize}

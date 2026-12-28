@@ -1,0 +1,32 @@
+%% title: CPU Lossless Compression Mechanics, Framing Headers, Length-Ratio Ceiling, and O(N) Target-Dictionary Study (11-29-2026)
+%% result-date: 11-29-2026
+%% result-time: 18:15
+%% experiment: 10_dmlr_submission_v2_start_29Nov2026
+%% headline: Framed gzip-1/LZ4-0 mixed-length AUROC drops 1.0000 -> 0.5694 via 11-20 B headers + length ceiling; LZ4.block reaches 0.9982 and O(N) zlib zdict reaches 1.0000 (68.9x faster).
+
+\subsection*{Bottom line}
+Across a deterministic $17$-method single-thread central processing unit (CPU) mechanics benchmark on ProofNet ($n=185$ validation targets, $n=186$ matched-length test items plus $30$ multi-theorem $2.4\,\text{KB}$ documents vs.\ $186$ short and $30$ long non-repeating English prose items), framed \texttt{gzip-1} ($20\,\text{B}$ header) and \texttt{lz4.frame-0} ($11\,\text{B}$--$23\,\text{B}$ framing) drop from $1.0000$ matched-length area under the receiver operating characteristic curve (AUROC) to $0.5694$ mixed-length AUROC (top-$30$ precision $1.0000$, top-$60$ precision $0.5000$), confirming Proposition~1's exact header-floor and length-ratio decomposition. Headerless \texttt{LZ4.block} (\texttt{store\_size=False}, $1\,\text{B}$ empty overhead) restores $0.9982$ mixed AUROC while remaining $O(N \times n)$ pairwise ($109.8\,\text{ms}$), whereas asymmetric $O(N)$ raw-\texttt{DEFLATE} target-dictionary (\texttt{zlib zdict}, $32\,\text{KiB}$) per-byte gain achieves $1.0000$ mixed AUROC in $15.7\,\text{ms}$ ($68.9\times$ faster than \texttt{gzip-1} and $4.7\times$ faster than framed \texttt{LZ4-0} at $N=400, n=185$), and leave-one-out diagnostics on Figure~3 show Mistral-7B's observational cross-entropy regression ($R^2=0.7513$) collapses to $R^2=0.1868$ ($p=0.4673$) without \texttt{ProofNet\_Val} (Cook's $D=4.724$).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Method (Single-Thread CPU) & Matched AUROC & Mixed AUROC & \texttt{Long\_PN} Mean & \texttt{Short\_Prose} Mean & Mixed Time (ms) \\ \midrule
+\texttt{gzip-1} NCD (default framed) & $1.0000$ & $0.5694$ & $+0.0693$ & $+0.1890$ & $978.0$ \\
+\texttt{lz4.frame-0} NCD (default framed) & $1.0000$ & $0.5694$ & $+0.0496$ & $+0.1288$ & $101.5$ \\
+Raw \texttt{DEFLATE} (\texttt{wbits=-15}, L1) & $1.0000$ & $0.5927$ & $+0.0527$ & $+0.0724$ & $882.5$ \\
+Raw \texttt{LZ4.block} (\texttt{store\_size=False}) & $1.0000$ & $0.9982$ & $+0.0335$ & $-0.0009$ & $109.8$ \\
+\texttt{zlib zdict} $O(N)$ per-byte gain (L1) & $1.0000$ & $1.0000$ & $+0.0906$ & $-0.0941$ & $15.7$ \\
+Character $4$-gram TF-IDF (CPU) & $1.0000$ & $1.0000$ & $+0.1155$ & $+0.0010$ & $57.7$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Constructed domain-discrimination pools without downstream neural weight updates (tested downstream in Experiments~11--15).
+  \item \texttt{zlib zdict} per-byte gain still attenuates $13.7\times$ ($+0.3767 \to +0.0274$) from $141\,\text{B}$ to $42.9\,\text{KB}$, preserving cross-length domain separation above negative prose rather than strict length invariance.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Apple Silicon ARM64 CPU, Python~3.11.6, \texttt{zlib}~1.2.11, \texttt{lz4}~4.4.5; script \texttt{run\_cpu\_mechanics\_study.py}; artifacts \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/10_dmlr_submission_v2_start_29Nov2026/README.md} (commit \texttt{8c23b6c}).
+\end{itemize}

@@ -1,4 +1,4 @@
-\begin{thebibliography}{43}
+\begin{thebibliography}{47}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -70,6 +70,11 @@ R.~Cilibrasi and P.M.B. Vitanyi.
 \newblock \emph{IEEE Transactions on Information Theory}, 51\penalty0
   (4):\penalty0 1523--1545, 2005.
 \newblock \doi{10.1109/TIT.2005.844059}.
+
+\bibitem[Collet and Kucherawy(2021)]{collet2021zstandard}
+Yann Collet and Murray Kucherawy.
+\newblock Zstandard compression and the `application/zstd' media type.
+\newblock RFC 8878, Internet Engineering Task Force (IETF), 2021.
 
 \bibitem[Delétang et~al.(2024)Delétang, Ruoss, Duquenne, Catt, Genewein,
   Mattern, Grau-Moya, Wenliang, Aitchison, Orseau, Hutter, and
@@ -221,6 +226,12 @@ Colin Raffel, Noam Shazeer, Adam Roberts, Katherine Lee, Sharan Narang, Michael
 \newblock \emph{Journal of machine learning research}, 21\penalty0
   (140):\penalty0 1--67, 2020.
 
+\bibitem[Robertson and Zaragoza(2009)]{robertson2009probabilistic}
+Stephen Robertson and Hugo Zaragoza.
+\newblock The probabilistic relevance framework: {BM25} and beyond.
+\newblock \emph{Foundations and Trends in Information Retrieval}, 3\penalty0
+  (4):\penalty0 333--389, 2009.
+
 \bibitem[Sachdeva et~al.(2024)Sachdeva, Coleman, Kang, Ni, Hong, Chi, Caverlee,
   McAuley, and Cheng]{sachdeva2024train}
 Noveen Sachdeva, Benjamin Coleman, Wang-Cheng Kang, Jianmo Ni, Lichan Hong,
@@ -297,6 +308,14 @@ Mengzhou Xia, Sadhika Malladi, Suchin Gururangan, Sanjeev Arora, and Danqi
 \newblock {LESS}: Selecting influential data for targeted instruction tuning.
 \newblock In \emph{International Conference on Machine Learning (ICML)}, 2024.
 
+\bibitem[Xiao et~al.(2024)Xiao, Liu, Zhang, Muennighoff, Lian, and
+  Nie]{xiao2024cpack}
+Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian, and
+  Jian-Yun Nie.
+\newblock {C-Pack}: Packed resources for general {C}hinese embeddings.
+\newblock In \emph{Proceedings of the 47th International ACM SIGIR Conference
+  on Research and Development in Information Retrieval}, pages 641--649, 2024.
+
 \bibitem[Xie et~al.(2023{\natexlab{a}})Xie, Pham, Dong, Du, Liu, Lu, Liang, Le,
   Ma, and Yu]{doremi}
 Sang~Michael Xie, Hieu Pham, Xuanyi Dong, Nan Du, Hanxiao Liu, Yifeng Lu, Percy
@@ -317,6 +336,13 @@ Yong Xie, Karan Aggarwal, and Aitzaz Ahmad.
 \newblock Efficient continual pre-training for building domain specific large
   language models, 2023{\natexlab{c}}.
 \newblock URL \url{https://arxiv.org/abs/2311.08545}.
+
+\bibitem[Yang et~al.(2024)Yang, Yang, Zhang, Hui, Zheng, Yu, Li, Liu, Huang,
+  Wei, et~al.]{qwen25}
+An~Yang, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo~Zheng, Bowen Yu,
+  Chengyuan Li, Dayiheng Liu, Fei Huang, Haoran Wei, et~al.
+\newblock Qwen2.5 technical report.
+\newblock \emph{arXiv preprint arXiv:2412.15115}, 2024.
 
 \bibitem[Yang et~al.(2023)Yang, Swope, Gu, Chalamala, Song, Yu, Godil, Prenger,
   and Anandkumar]{yang2023leandojo}

@@ -1,0 +1,31 @@
+%% title: \texttt{zip\_fit} v1.1.0 Package Parity, 28.2x Heap Reduction, Stdlib 32 KiB zdict 114k-Doc Benchmark, and Exp 13/15 Adversarial Truncation \& TOST Closure (12-28-2026)
+%% result-date: 12-28-2026
+%% result-time: 16:35
+%% experiment: 16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026
+%% headline: Verified 0.0 parity across gzip/lz4/\texttt{lz4\_block}/zdict, 28.19x lower Python heap, 5.89 s single-thread stdlib zdict on 114,656 Lean docs, and survival of primary Zstd gains under 100\% adversarial judge-truncation bounds (Holm\_5 p<=0.0096) + +/-1.5 pp TOST equivalence vs gzip-6.
+
+\subsection*{Bottom line}
+Hardening \texttt{zip\_fit} v1.1.0 (immutable configuration properties, fail-fast \texttt{load\_jsonl} with atomic \texttt{run()} writes, zero-payload empty-string guards, headerless \texttt{lz4\_block}, separately named $O(N)$ \texttt{zdict} via \texttt{build\_target\_zdict}/\texttt{compute\_zdict\_gain}, and $O(N)$ running-sum accumulators; $28$ passed / $1$ skipped unit tests plus clean-wheel isolated \texttt{venv} verification) achieved exact $0.0$ floating-point parity against Experiment~10 across all $432$ mixed-length and $372$ matched-length ProofNet items, eliminated the legacy empty-string header artifact (\texttt{""} previously scored $0.8000$ vs.\ \texttt{"hello"} and $0.1462$ vs.\ ProofNet validation, beating $30/30$ \texttt{Long\_ProofNet} items; now $0.0000$), cut peak Python heap memory at $N=2{,}000 \times n=185$ ($370{,}000$ pairs) by $28.19\times$ ($11.750\,\text{MiB} \to 0.417\,\text{MiB}$), and scored all $114{,}656$ Lean~4 ProofNet\# pool documents with stdlib $32\,\text{KiB}$ raw-\texttt{DEFLATE} \texttt{zdict} in $5.89\,\text{s}$ single-thread CPU. On frozen Experiments~13 and~15 outputs, $100.0\%$ ($434/434$) of unparsed judge entries exhibited the $500$-character tail signature of \texttt{max\_tokens=512} chain-of-thought truncation; both primary \texttt{zstd} dictionary contrasts survive $100\%$ worst-case adversarial imputation ($\text{Holm}_5\,p=0.0040$ and $0.0096$) and two-level $(\text{seed}\times\text{problem})$ bootstrap ($p=0.0020$ and $0.0010$), while \texttt{zstd\_dict\_gain} satisfies $\pm 1.5\,\text{pp}$ Two One-Sided Tests (TOST) equivalence to \texttt{zipfit\_gzip\_l6} ($90\%$ CI $[-0.12, +1.28]\,\text{pp}$) at $41.4\times$ lower CPU selection time.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r@{}}
+\toprule
+Contrast ($A - B$, $n=186$, $3$ Seeds) & Baseline \texttt{faithful@1} & Adversarial ($A{=}0, B{=}1$) ($\text{Holm}_5\,p$) & Two-Level $(\text{Seed}\times\text{Prob.})$ CI95 & $90\%$ CI ($\pm 1.5\,\text{pp}$ TOST) \\ \midrule
+\texttt{zstd\_dict\_gain} $-$ \texttt{length\_matched\_random} & $+1.85\,\text{pp}$ $[+0.86, +2.97]$ & $+1.47\,\text{pp}$ $[+0.50, +2.56]$ ($0.0040$) & $[+0.68, +3.23]$ ($p=0.0020$) & $[+1.00, +2.79]$ (Superior) \\
+\texttt{zstd\_dict\_lenstrat} $-$ \texttt{random} ($\mathrm{KS}=0.012$) & $+1.92\,\text{pp}$ $[+0.94, +3.14]$ & $+1.40\,\text{pp}$ $[+0.39, +2.64]$ ($0.0096$) & $[+0.71, +3.35]$ ($p=0.0010$) & $[+1.08, +2.92]$ (Superior) \\
+\texttt{embedding\_knn} $-$ \texttt{random} & $+1.74\,\text{pp}$ $[+0.52, +3.11]$ & $+1.22\,\text{pp}$ $[-0.01, +2.60]$ ($0.1012$) & $[+0.40, +3.28]$ ($p=0.0076$) & $[+0.68, +2.86]$ (Superior) \\
+\texttt{zstd\_dict\_gain} $-$ \texttt{zipfit\_gzip\_l6} (H15b) & $+0.56\,\text{pp}$ $[-0.27, +1.41]$ & $-0.15\,\text{pp}$ $[-1.08, +0.75]$ (n.s.) & $[-0.36, +1.62]$ ($p=0.2404$) & $[-0.12, +1.28]$ (\textbf{Equiv.}) \\
+\texttt{embedding\_knn} $-$ \texttt{zipfit\_gzip\_l6} (H15c) & $-0.81\,\text{pp}$ $[-2.08, +0.31]$ & $-1.51\,\text{pp}$ $[-3.04, -0.20]$ ($0.0720$) & $[-2.15, +0.37]$ ($p=0.2020$) & $[-1.86, +0.15]$ ($\pm 2.0\,\text{pp}$ only) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item All $8$ NVIDIA B200 GPUs on \texttt{skampere3} were at $98\%$--$100\%$ utilization on 12-28-2026; exact per-problem adversarial bounds close the missing-label sensitivity mathematically without crowding active sibling GPU jobs.
+  \item Do not publish \texttt{zip-fit==1.1.0} to PyPI without maintainer Elyas Obbad / Brando Miranda sign-off.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item Local Apple Silicon ARM64 + SNAP \texttt{skampere3} CPU ($8.78\,\text{s}$, $\$0.00$ spend); \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026/results.md} (commit \texttt{499ca2c}).
+\end{itemize}

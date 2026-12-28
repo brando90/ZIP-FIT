@@ -1,0 +1,31 @@
+%% title: HumanEval 164-vs-82 Target-Evaluation Overlap and Source-Mix Leakage Audit (12-13-2026)
+%% result-date: 12-13-2026
+%% result-time: 23:31
+%% experiment: 14_humaneval_target_eval_leakage_audit_start_13Dec2026
+%% headline: Swapping HumanEval targets (all-164 vs disjoint-82 vs eval-82) yields Spearman 0.9999 (Jaccard 0.992-0.997); ZIP-FIT's 2x 13-gram overlap vs random (4.91\% vs 2.4\%) is 100\% length-driven source mix (within-Alpaca 5.02\% = random).
+
+\subsection*{Bottom line}
+Auditing the undecontaminated $48{,}600$-document Python pool ($29{,}988$ \texttt{codeparrot} + $18{,}612$ \texttt{18k\_alpaca}) on $64$ SNAP CPU cores ($\sim 105\,\text{s}$) answered whether legacy ``target $=$ evaluation'' HumanEval selection ($n=164$) pulled evaluation-leaking solutions via instance matching: \texttt{ZIP-FIT} \texttt{gzip-6} scores computed against all $164$ tasks, disjoint HumanEval-A ($82$), and evaluation HumanEval-B ($82$) exhibit \textbf{Spearman $\rho = 0.9999$} and top-$2\text{M}$-token selection \textbf{Jaccard $0.992$--$0.997$}. Although \texttt{ZIP-FIT} selects $\sim 2.0\times$ the $13$-gram HumanEval-B overlap rate of uniform random ($4.91\%$ vs.\ $2.28\%$--$2.57\%$ of documents; $7.07\%$ against all $164$ tasks), pure-length \texttt{gzip-0} exhibits virtually identical overlap ($4.79\%$, Jaccard $0.92$ with \texttt{ZIP-FIT}), and stratifying by subpool shows within-Alpaca overlap is identical between \texttt{ZIP-FIT} ($5.02\%$) and random ($4.9\%$--$5.7\%$). Legacy contamination enrichment therefore stems entirely from length-driven concentration into the short Alpaca subpool ($97.1\%$ vs.\ $37\%$--$40\%$).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+$2\text{M}$-Token Selection (Raw Pool, $48{,}600$ Docs) & Selected Docs & Eval-B $13$-gram Docs (\%) & All-$164$ $13$-gram (\%) & Alpaca Share (\%) & Within-Alpaca B-$13$ (\%) \\ \midrule
+\texttt{ZIP-FIT gzip-6}, target all $164$ (legacy) & $17{,}223$ & $846$ ($4.91\%$) & $7.07\%$ & $97.1\%$ & $5.02\%$ \\
+\texttt{ZIP-FIT gzip-6}, target A$82$ (disjoint) & $17{,}212$ & $846$ ($4.92\%$) & $7.08\%$ & $97.1\%$ & $5.02\%$ \\
+\texttt{ZIP-FIT gzip-6}, target B$82$ (eval only) & $17{,}233$ & $845$ ($4.90\%$) & $7.06\%$ & $97.1\%$ & $5.01\%$ \\
+\texttt{gzip-0} store-only (pure length) & $17{,}460$ & $837$ ($4.79\%$) & $6.88\%$ & $98.9\%$ & $4.85\%$ \\
+\texttt{random}, raw pool ($3$ seeds) & $3{,}859$--$3{,}934$ & $88$--$101$ ($2.28$--$2.57\%$) & $3.19$--$3.55\%$ & $37$--$40\%$ & $4.9$--$5.7\%$ \\
+Exp~11 decontaminated pool, target A$82$ & $16{,}610$ & $0$ ($0.00\%$) & $0.00\%$ & $95.3\%$ & $0.00\%$ \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Evaluates Experiment~11's reconstructed Python pool rather than the legacy mixed web+MBPP+code pool; legacy undecontaminated numbers remain historical only.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item SNAP \texttt{skampere3} CPU ($64$ workers); script \texttt{leakage\_audit.py}; \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/14_humaneval_target_eval_leakage_audit_start_13Dec2026/results.md} (commit \texttt{144966d}).
+\end{itemize}

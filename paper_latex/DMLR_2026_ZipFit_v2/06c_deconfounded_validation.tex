@@ -1,0 +1,90 @@
+\section{Preregistered Multi-Seed Deconfounding and Target-Dictionary Fine-Tuning}
+\label{sec:deconfounded_validation}
+
+Proposition~\ref{prop:length_ceiling} and Section~\ref{sec:mechanics} raise three empirical questions left open by our legacy evaluations in Section~\ref{sec:efficient}:
+(i)~On a strictly disjoint, $13$-gram-decontaminated HumanEval split, does pairwise \texttt{gzip} NCD outperform a random selector matched to its token-length distribution?
+(ii)~On a scale-powered Lean~4 autoformalization benchmark evaluated by formal compiler verification and semantic faithfulness rather than cross-entropy alone, how much of \texttt{ZIP-FIT}'s gain comes from length bias versus within-length compression structure?
+(iii)~Does $O(N)$ target-dictionary compression match or outperform pairwise NCD and dense neural embedding $k$-nearest-neighbor ($k$NN) retrieval after controlling document length?
+We answer all three questions via a preregistered series of multi-seed Low-Rank Adaptation (LoRA; rank $r=64$, $2\text{M}$-token fine-tuning budget per run, seeds $\{42, 43, 44\}$) and CPU leakage experiments (\nolinkurl{experiments/11_tmlr_major_revision_phase1_start_29Nov2026} through \nolinkurl{experiments/16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026}).
+
+\subsection{Disjoint HumanEval (\texorpdfstring{$82/82$}{82/82}) and Target-Overlap Leakage Audit}
+\label{subsec:exp11_exp14_code}
+
+\paragraph{Setup.}
+We partition HumanEval deterministically into $82$ target problems (HumanEval-A) and $82$ strictly disjoint held-out test problems (HumanEval-B, zero overlap), assemble a $47{,}072$-document within-domain Python pool ($30\text{k}$ \nolinkurl{codeparrot-clean-valid} files, median $850$ tokens, plus $18{,}612$ \nolinkurl{python_code_instructions_18k_alpaca} exercises, median $107$ tokens) scrubbed of exact duplicates and all word $13$-gram overlaps with HumanEval, and fine-tune Qwen2.5-1.5B \citep{qwen25} ($1{,}998{,}848$ tokens/run, $3$ seeds $\times 11$ arms $= 33$ runs, $n=20$ samples at $T=0.8$). Alongside \nolinkurl{zipfit_gzip_l6}, \nolinkurl{zipfit_lz4_l0}, DSIR, Best Matching~25 (BM25) \citep{robertson2009probabilistic}, character $n$-gram TF-IDF, and dense \nolinkurl{embedding_knn}, we introduce two decisive length controls: \nolinkurl{length_matched_random} (random sampling matched to \nolinkurl{zipfit_gzip_l6}'s token-length histogram) and \nolinkurl{gzip_level0_control} (uncompressed store-mode \texttt{gzip}, whose NCD score depends purely on byte length; Spearman $\rho = -0.96$ with token length).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Decontaminated disjoint HumanEval-B ($n=82$, zero target overlap) on Qwen2.5-1.5B LoRA ($2\text{M}$ tokens, $3$ seeds).} Problem-level $10{,}000$-resample paired bootstrap $95\%$ confidence intervals (CIs) and Holm-adjusted $p$-values vs.\ \texttt{zipfit\_gzip\_l6}. While \texttt{ZIP-FIT} beats BM25, DSIR, TF-IDF, random, and \texttt{embedding\_knn}, length-matched random recovers the entire gain and pure-length \texttt{gzip\_level0\_control} outperforms \texttt{zipfit\_gzip\_l6}.}
+\label{tab:exp11_humaneval_clean}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Selection Method} & \textbf{Pass@1 (\%) [95\% CI]} & \textbf{$\Delta$Pass@1 vs.\ \texttt{gzip-6} [95\% CI]} & \textbf{Holm $p$} & \textbf{Pass@10 (\%)} & \textbf{Selected Docs (Med.\ Tok)} \\
+\midrule
+\texttt{gzip\_level0\_control} (pure length) & $\mathbf{37.66}$ $[29.88, 45.51]$ & $+2.42\,\text{pp}$ $[+0.96, +3.90]$ & $0.0036$ & $\mathbf{66.18}$ & $16{,}823$ ($104.0$) \\
+\texttt{length\_matched\_random} & $36.24$ $[28.56, 44.09]$ & $+1.00\,\text{pp}$ $[-0.43, +2.44]$ & $0.1730$ & $64.42$ & $16{,}502$ ($103.0$) \\
+\textbf{\texttt{zipfit\_gzip\_l6}} & $35.24$ $[27.58, 43.07]$ & --- & --- & $64.21$ & $16{,}610$ ($103.0$) \\
+\texttt{zipfit\_lz4\_l0} & $33.35$ $[26.06, 40.96]$ & $-1.89\,\text{pp}$ $[-3.29, -0.59]$ & $0.0084$ & $63.89$ & $16{,}431$ ($102.0$) \\
+\texttt{zipfit\_sym\_gzip\_l6} (log-len resid.) & $31.97$ $[24.80, 39.45]$ & $-3.27\,\text{pp}$ $[-4.80, -1.85]$ & $<0.0001$ & $63.50$ & $8{,}146$ ($138.0$) \\
+\texttt{embedding\_knn} & $31.44$ $[24.09, 39.04]$ & $-3.80\,\text{pp}$ $[-5.61, -2.09]$ & $<0.0001$ & $61.00$ & $11{,}938$ ($100.0$) \\
+Pretrained Qwen2.5-1.5B (untuned) & $31.40$ $[24.23, 38.84]$ & $-3.84\,\text{pp}$ $[-5.67, -1.97]$ & $<0.0001$ & $61.46$ & --- \\
+\texttt{random} (uniform token budget) & $31.20$ $[24.04, 38.64]$ & $-4.04\,\text{pp}$ $[-5.73, -2.48]$ & $<0.0001$ & $61.28$ & $3{,}828$ ($471.5$) \\
+\texttt{char\_ngram\_tfidf} & $30.75$ $[23.50, 38.39]$ & $-4.49\,\text{pp}$ $[-6.24, -2.83]$ & $<0.0001$ & $60.89$ & $6{,}399$ ($120.0$) \\
+\texttt{dsir} & $30.30$ $[23.13, 37.70]$ & $-4.94\,\text{pp}$ $[-6.71, -3.27]$ & $<0.0001$ & $62.26$ & $14{,}328$ ($98.0$) \\
+\texttt{bm25} & $29.86$ $[22.85, 37.15]$ & $-5.39\,\text{pp}$ $[-7.24, -3.64]$ & $<0.0001$ & $61.11$ & $2{,}749$ ($914.0$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Findings (Falsification of Beyond-Length Signal on Code + Leakage Diagnosis).}
+Table~\ref{tab:exp11_humaneval_clean} yields a decisive negative finding for the original mechanism hypothesis on this bimodal Python pool: although \nolinkurl{zipfit_gzip_l6} ($35.24\%$) beats \texttt{bm25} ($+5.39\,\text{pp}$), \texttt{dsir} ($+4.94\,\text{pp}$), \nolinkurl{char_ngram_tfidf} ($+4.49\,\text{pp}$), and \texttt{random} ($+4.04\,\text{pp}$), it \textbf{does not beat \nolinkurl{length_matched_random}} ($36.24\%$, $\Delta = -1.00\,\text{pp}$ $[-2.44, +0.43]$) and \textbf{loses significantly to pure-length \nolinkurl{gzip_level0_control}} ($37.66\%$, $+2.42\,\text{pp}$, Holm $p=0.0036$). Diagnostics confirm why: \nolinkurl{zipfit_gzip_l6} correlates at Spearman $\rho = -0.91$ with token length, overlaps \nolinkurl{length_matched_random} at Jaccard $0.84$ (\texttt{gzip-0} at $0.92$), and draws $95.3\%$ of its documents from the short Alpaca exercise subpool (vs.\ $37.1\%$ for \texttt{random} and $29.2\%$ for long-document-biased \texttt{bm25}).
+Furthermore, auditing the undecontaminated $48{,}600$-document Python pool before $13$-gram removal (\nolinkurl{experiments/14_humaneval_target_eval_leakage_audit_start_13Dec2026}) shows that swapping the target set between all $164$ problems, disjoint HumanEval-A ($82$), and evaluation HumanEval-B ($82$) leaves \texttt{ZIP-FIT} rankings virtually identical (score Spearman $0.9999$, selection Jaccard $0.992$--$0.997$). While \texttt{ZIP-FIT} selects $\sim 2.0\times$ the $13$-gram evaluation-overlap rate of random ($4.91\%$ vs.\ $2.28\%$--$2.57\%$ of documents; $7.07\%$ against all $164$ tasks), within-Alpaca overlap is identical to random ($5.02\%$ vs.\ $4.9\%$--$5.7\%$), proving that legacy overlap enrichment was a length-driven subpool shift rather than instance-level target memorization.
+
+\subsection{Scale-Powered 7B Lean 4 Autoformalization: Length Stratification, \texorpdfstring{\texttt{zstd}}{zstd} Target Dictionary, and Dense \texorpdfstring{\texttt{BGE-kNN}}{BGE-kNN}}
+\label{subsec:exp13_exp15_lean4}
+
+\paragraph{Setup.}
+Unlike the bimodal Python pool, our $114{,}656$-document Lean~4 autoformalization pool ($21.07\text{M}$ tokens; exact $0/114{,}656$ natural-language and word $13$-gram overlap with ProofNet\#-test, $n=186$ problems, disjoint from ProofNet\#-valid $n=185$) exhibits lower overlap between \texttt{zipfit\_gzip\_l6} and length-matched random (Jaccard $0.24$). Because an initial Qwen2.5-1.5B study (\nolinkurl{experiments/12_lean4_autoformalization_length_control_start_02Dec2026}) was floor-limited at $2.78\%$ strict \texttt{faithful@1} (though showing $+2.96\,\text{pp}$ $[+1.52, +4.43]$ strict \texttt{compile@1} over length-matched random), we ran a unified, hash-pinned $11$-arm evaluation on Qwen2.5-7B LoRA ($3$ seeds $\times 10$ fine-tuned arms $= 30$ runs at $2\text{M}$ tokens plus untuned base; $n=16$ samples at $T=0.8$ plus greedy; $68{,}295$ unique candidates verified under Lean~4 v4.18 + Mathlib with strict \texttt{set\_option autoImplicit false}, where positive gold controls pass $177/186 = 95.2\%$ and negative unbound-identifier controls pass $0/5$). Every compiled candidate was scored blind against the natural-language problem and reference formalization by Qwen3.6-27B (gold-vs.-gold control $98.4\%$ faithful, cross-problem mismatch $0.0\%$, meaning-corrupted hard negatives $0.79\%$ [$1/126$]).
+
+We compare:
+(1)~raw \nolinkurl{zipfit_gzip_l6} ($40.6\,\text{s}$ CPU, Spearman $\rho_{\text{len}} = -0.82$);
+(2)~length controls \nolinkurl{length_matched_random} and \nolinkurl{gzip_level0_control};
+(3)~$100$-bin pool-length-stratified top and bottom NCD (\nolinkurl{ncd_top_lenstrat} and \nolinkurl{ncd_bottom_lenstrat}, Kolmogorov--Smirnov distance $\mathrm{KS} = 0.005$, $\mathrm{KS} = 0.012$ vs.\ \texttt{random}) plus naive pool-wide OLS length-residualized NCD (\nolinkurl{ncd_ols_resid}, $R^2 = 0.726$);
+(4)~a $52\,\text{KB}$ trained Zstandard target dictionary \citep{collet2021zstandard} (\nolinkurl{zstd_dict_gain}, level~$3$, $0.98\,\text{s}$ CPU—$41.4\times$ faster than \nolinkurl{zipfit_gzip_l6}; $\mathrm{KS} = 0.0736$ vs.\ \nolinkurl{length_matched_random}) and its $100$-bin length-stratified counterpart (\nolinkurl{zstd_dict_lenstrat}, $\mathrm{KS} = 0.012$ vs.\ \texttt{random}); and
+(5)~$110\text{M}$-parameter dense neural retrieval (\nolinkurl{embedding_knn} via \nolinkurl{BAAI/bge-base-en-v1.5} \citep{xiao2024cpack}, $k=10$ cosine similarity, $155.7\,\text{s}$ on $1$ GPU, naturally length-neutral $\rho_{\text{len}} = -0.082$, $\mathrm{KS} = 0.039$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Unified 11-arm Qwen2.5-7B Lean~4 ProofNet\# evaluation ($n=186$, $0/114{,}656$ $13$-gram overlap, $3$ seeds, strict \texttt{autoImplicit false}).} Selection times reflect their native hardware ($0.98\,\text{s}$ CPU $52\,\text{KB}$ \texttt{zstd} dictionary vs.\ $40.6\,\text{s}$ CPU \texttt{gzip-6} NCD vs.\ $155.7\,\text{s}$ GPU reusable $110\text{M}$-parameter BGE encoder). Unparsed rates reflect \texttt{max\_tokens=512} judge chain-of-thought truncation ($434/434$ full-tail signature), bounded via worst-case adversarial imputation in text.}
+\label{tab:exp15_lean4_7b}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Method} & \textbf{Selection Time} & \textbf{Med.\ Tok} & \textbf{\texttt{faithful@1} (\%) [95\% CI]} & \textbf{\texttt{compile@1} (\%) [95\% CI]} & \textbf{\texttt{faithful@16} (\%)} & \textbf{Unparsed (\% Comp.)} \\
+\midrule
+\textbf{\texttt{zstd\_dict\_gain} ($52\,\text{KB}$ dict)} & $\mathbf{0.98\,\text{s}}$ (CPU) & $100$ & $\mathbf{7.00}$ $[4.40, 9.97]$ & $\mathbf{21.17}$ $[16.97, 25.65]$ & $\mathbf{21.51}$ & $3.81\%$ ($72/1{,}890$) \\
+\textbf{\texttt{zipfit\_gzip\_l6}} & $40.6\,\text{s}$ (CPU) & $104$ & $6.44$ $[3.89, 9.42]$ & $19.47$ $[15.41, 23.88]$ & $18.64$ & $3.62\%$ ($63/1{,}738$) \\
+\textbf{\texttt{zstd\_dict\_lenstrat} ($\mathrm{KS}=0.012$)} & $\sim 1.0\,\text{s}$ (CPU) & $166$ & $5.81$ $[3.46, 8.59]$ & $18.93$ $[15.00, 23.16]$ & $18.28$ & $4.32\%$ ($73/1{,}690$) \\
+\texttt{embedding\_knn} (\texttt{bge-base}, $110\text{M}$) & $155.7\,\text{s}$ (GPU) & $171$ & $5.63$ $[3.15, 8.58]$ & $16.22$ $[12.44, 20.31]$ & $15.59$ & $3.04\%$ ($44/1{,}448$) \\
+\texttt{gzip\_level0\_control} (pure length) & CPU & $104$ & $5.23$ $[2.92, 7.96]$ & $17.24$ $[13.29, 21.46]$ & $14.34$ & $2.99\%$ ($46/1{,}539$) \\
+\texttt{length\_matched\_random} & CPU & $104$ & $5.15$ $[2.91, 7.78]$ & $16.52$ $[12.89, 20.47]$ & $15.23$ & $2.31\%$ ($34/1{,}475$) \\
+\texttt{ncd\_top\_lenstrat} ($\mathrm{KS}=0.005$) & $40.6\,\text{s}$ (CPU) & $166$ & $5.13$ $[2.82, 7.91]$ & $18.25$ $[14.44, 22.40]$ & $15.41$ & $3.25\%$ ($53/1{,}629$) \\
+\texttt{ncd\_ols\_resid} (pool OLS resid.) & $40.6\,\text{s}$ (CPU) & $215$ & $4.42$ $[2.33, 6.96]$ & $16.62$ $[13.00, 20.50]$ & $14.34$ & $3.37\%$ ($50/1{,}484$) \\
+\texttt{random} (uniform token budget) & $0\,\text{s}$ & $167$ & $3.90$ $[1.98, 6.25]$ & $12.66$ $[9.45, 16.15]$ & $12.90$ & $4.07\%$ ($46/1{,}130$) \\
+\texttt{ncd\_bottom\_lenstrat} (worst NCD) & $40.6\,\text{s}$ (CPU) & $166$ & $1.29$ $[0.50, 2.31]$ & $5.76$ $[4.00, 7.71]$ & $6.99$ & $4.09\%$ ($21/514$) \\
+Pretrained Qwen2.5-7B (untuned) & --- & --- & $0.13$ $[0.00, 0.30]$ & $0.50$ $[0.24, 0.84]$ & $1.61$ & $0.00\%$ ($0/15$) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Findings and Protocol-Deviation Sensitivity Closure.}
+Table~\ref{tab:exp15_lean4_7b} establishes four results:
+\begin{enumerate}
+    \item \textbf{Half length, half syntactic signal in pairwise \texttt{gzip-6} NCD:} Roughly half of \nolinkurl{zipfit_gzip_l6}'s $+2.54\,\text{pp}$ \texttt{faithful@1} gain over \texttt{random} ($6.44\%$ vs.\ $3.90\%$) is explained by short-document preference (\nolinkurl{length_matched_random} $5.15\%$, \nolinkurl{gzip_level0_control} $5.23\%$), while the remaining $+1.29\,\text{pp}$ $[+0.32, +2.37]$ over \nolinkurl{length_matched_random} (Holm $p=0.0066$, $3/3$ seeds; two-level $\text{seed}\times\text{problem}$ bootstrap $p=0.0190$; judge-free \texttt{compile@1} $+2.95\,\text{pp}$ $[+1.59, +4.39]$, $p<0.0001$) and $+1.21\,\text{pp}$ $[+0.44, +2.05]$ over \nolinkurl{gzip_level0_control} (Holm $p=0.0024$) reflect genuine beyond-length signal (slightly below Experiment~13's preregistered $+1.5\,\text{pp}$ practical threshold). Within $100$ fixed length bins, \nolinkurl{ncd_top_lenstrat} ($5.13\%$) beats \nolinkurl{ncd_bottom_lenstrat} ($1.29\%$) by $+3.84\,\text{pp}$ $[+1.84, +6.22]$ ($p<0.0001$; $+12.49\,\text{pp}$ \texttt{compile@1}), whereas naive pool-wide OLS residualization (\nolinkurl{ncd_ols_resid}, $4.42\%$) over-selects heteroscedastic long-tail documents ($88.5\%$ in length deciles $6$--$10$) and fails ($+0.53\,\text{pp}$ vs.\ \texttt{random}, $p=0.263$).
+    \item \textbf{Deconfounded \texttt{zstd} target-dictionary selection clears all preregistered bars at $41.4\times$ faster CPU speed:} \nolinkurl{zstd_dict_gain} ($7.00\%$ \texttt{faithful@1}, $21.17\%$ \texttt{compile@1}) ranks \#1 across all $11$ arms, beating \nolinkurl{length_matched_random} by $\mathbf{+1.85\,\text{pp}}$ $[+0.88, +3.00]$ (Holm $p<0.0001$, $3/3$ seeds, $+35.9\%$ relative; \texttt{compile@1} $+4.65\,\text{pp}$, $p<0.0001$). Eliminating even the residual $\mathrm{KS} = 0.0736$ length shift, $100$-bin length-stratified \nolinkurl{zstd_dict_lenstrat} ($5.81\%$, $\mathrm{KS} = 0.012$ vs.\ \texttt{random}) beats \texttt{random} by $\mathbf{+1.92\,\text{pp}}$ $[+0.96, +3.15]$ (Holm $p<0.0001$, $3/3$ seeds, $+49.1\%$ relative; \texttt{compile@1} $+6.27\,\text{pp}$, $p<0.0001$). Against \nolinkurl{zipfit_gzip_l6}, \nolinkurl{zstd_dict_gain} ($+0.56\,\text{pp}$ $[-0.26, +1.42]$) satisfies Two One-Sided Tests (TOST) $\pm 1.5\,\text{pp}$ equivalence ($90\%$ CI $[-0.12, +1.28]\,\text{pp}$) at $41.4\times$ lower CPU selection time ($0.98\,\text{s}$ vs.\ $40.6\,\text{s}$) while improving \texttt{compile@1} by $+1.70\,\text{pp}$ ($p=0.0056$). Consistently, our standard-library $32\,\text{KiB}$ raw-\texttt{DEFLATE} \texttt{zdict} implementation in \texttt{zip-fit} v1.1.0 scores all $114{,}656$ pool documents in $5.89\,\text{s}$ on a single CPU thread with $28.19\times$ lower peak Python heap allocation than pairwise list accumulation.
+    \item \textbf{Dense neural \texttt{BGE-kNN} beats random but does not outperform CPU compression:} \nolinkurl{embedding_knn} ($5.63\%$ \texttt{faithful@1}, $16.22\%$ \texttt{compile@1}) beats \texttt{random} by $+1.74\,\text{pp}$ $[+0.54, +3.16]$ (Holm $p=0.0072$), independently confirming that target content similarity helps at matched length. However, \nolinkurl{embedding_knn} is no better than \nolinkurl{zipfit_gzip_l6} on \texttt{faithful@1} ($-0.81\,\text{pp}$ $[-2.06, +0.29]$, Holm $p=0.1600$) and is $\mathbf{-3.25\,\text{pp}}$ $[-5.32, -1.40]$ \textbf{worse on deterministic Lean \texttt{compile@1}} (Holm $p=0.0004$, $0/3$ seeds), reflecting prose-trained dense encoders matching natural-language topics less tightly to formal Mathlib syntax than byte-level dictionary compression.
+    \item \textbf{Transparent judge-truncation disclosure and adversarial bounds:} In Experiments~13 and~15, $3.56\%$ ($244/6{,}853$) and $3.87\%$ ($226/5{,}847$) of compiled outputs lacked a parsed \texttt{VERDICT:} token (exceeding Experiment~13's preregistered $\le 2.0\%$ gate) because Qwen3.6-27B chain-of-thought reasoning hit \nolinkurl{max_tokens=512} ($434/434$ unique unparsed cache entries show full $500$-character tail truncation) and defaulted to \texttt{UNFAITHFUL}. In Experiment~16, we verify that even under \textbf{$100\%$ worst-case adversarial imputation}—setting every unparsed compiled output of method $A$ to \texttt{UNFAITHFUL} and every unparsed compiled output of baseline $B$ to \texttt{FAITHFUL}—both primary target-dictionary contrasts remain statistically significant after $5$-contrast Holm correction (\nolinkurl{zstd_dict_gain} $-$ \nolinkurl{length_matched_random}: $+1.47\,\text{pp}$ $[+0.50, +2.56]$, $\text{Holm}_5\,p=0.0040$; \nolinkurl{zstd_dict_lenstrat} $-$ \texttt{random}: $+1.40\,\text{pp}$ $[+0.39, +2.64]$, $\text{Holm}_5\,p=0.0096$), and both are corroborated by judge-free Lean~4 \texttt{compile@1}.
+\end{enumerate}

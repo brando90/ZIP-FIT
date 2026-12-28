@@ -1,0 +1,32 @@
+%% title: Scale-Powered Qwen2.5-7B Lean 4 ProofNet\# Autoformalization with Length-Stratified NCD Controls (12-21-2026)
+%% result-date: 12-21-2026
+%% result-time: 04:49
+%% experiment: 13_lean4_7b_powered_length_structure_start_13Dec2026
+%% headline: On 7B Lean 4 ProofNet\# (n=186, strict autoImplicit false), half of ZIP-FIT's +2.54 pp faithful@1 gain over random is length and half (+1.29 pp vs LMR, Holm p=0.0066; compile@1 +2.95 pp) is beyond-length signal; within-length top vs bottom NCD is +3.84 pp.
+
+\subsection*{Bottom line}
+Scaling Lean~4 autoformalization to \texttt{Qwen/Qwen2.5-7B} LoRA ($r=64$, $2\text{M}$ tokens, $3$ seeds $\{42,43,44\}$, $n=16$ samples at $T=0.8$ plus greedy) on the zero-$13$-gram-overlap $114{,}656$-document Lean~4 pool evaluated on ProofNet\#-test ($n=186$, strict \texttt{set\_option autoImplicit false}, blinded \texttt{Qwen3.6-27B} judge) cleared the learning gate ($+6.31\,\text{pp}$ over untuned $7\text{B}$ base $0.13\%$) and decomposed \texttt{zipfit\_gzip\_l6}'s $+2.54\,\text{pp}$ \texttt{faithful@1} gain over \texttt{random} ($6.44\%$ vs.\ $3.90\%$) cleanly into $\sim 50\%$ short-document length bias (\texttt{length\_matched\_random} $5.15\%$, \texttt{gzip\_level0\_control} $5.23\%$) and $\sim 50\%$ beyond-length compression structure: $+1.29\,\text{pp}$ $[+0.32, +2.37]$ over \texttt{length\_matched\_random} (Holm $p=0.0066$, $3/3$ seeds; judge-free \texttt{compile@1} $+2.95\,\text{pp}$ $[+1.59, +4.39]$, $p<0.0001$) and $+1.21\,\text{pp}$ $[+0.44, +2.05]$ over \texttt{gzip\_level0\_control} (Holm $p=0.0024$, $3/3$ seeds). Within $100$ fixed length bins ($\mathrm{KS}=0.005$), \texttt{ncd\_top\_lenstrat} ($5.13\%$) outperformed \texttt{ncd\_bottom\_lenstrat} ($1.29\%$) by $+3.84\,\text{pp}$ $[+1.84, +6.22]$ ($p<0.0001$; $+12.49\,\text{pp}$ \texttt{compile@1}).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Method (\texttt{Qwen2.5-7B}, $3$ Seeds) & \texttt{faithful@1} [95\% CI] & \texttt{compile@1} [95\% CI] & \texttt{faithful@16} & Greedy Faithful & Unparsed (\% Comp.) \\ \midrule
+\texttt{zipfit\_gzip\_l6} & $6.44\%$ $[3.89, 9.42]$ & $19.47\%$ $[15.41, 23.88]$ & $18.64\%$ & $9.86\%$ & $3.62\%$ ($63/1{,}738$) \\
+\texttt{gzip\_level0\_control} & $5.23\%$ $[2.92, 7.96]$ & $17.24\%$ $[13.29, 21.46]$ & $14.34\%$ & $6.09\%$ & $2.99\%$ ($46/1{,}539$) \\
+\texttt{length\_matched\_random} & $5.15\%$ $[2.91, 7.78]$ & $16.52\%$ $[12.89, 20.47]$ & $15.23\%$ & $7.17\%$ & $2.31\%$ ($34/1{,}475$) \\
+\texttt{ncd\_top\_lenstrat} ($\mathrm{KS}=0.005$) & $5.13\%$ $[2.82, 7.91]$ & $18.25\%$ $[14.44, 22.40]$ & $15.41\%$ & $6.09\%$ & $3.25\%$ ($53/1{,}629$) \\
+\texttt{random} & $3.90\%$ $[1.98, 6.25]$ & $12.66\%$ $[9.45, 16.15]$ & $12.90\%$ & $4.48\%$ & $4.07\%$ ($46/1{,}130$) \\
+\texttt{ncd\_bottom\_lenstrat} & $1.29\%$ $[0.50, 2.31]$ & $5.76\%$ $[4.00, 7.71]$ & $6.99\%$ & $2.15\%$ & $4.09\%$ ($21/514$) \\
+Untuned $7\text{B}$ \texttt{base} & $0.13\%$ $[0.00, 0.30]$ & $0.50\%$ $[0.24, 0.84]$ & $1.61\%$ & $0.00\%$ & $0.00\%$ ($0/15$) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Strict Amendment~A1 preregistration flagged two deviations: $3.56\%$ ($244/6{,}853$) compiled items hit \texttt{max\_tokens=512} judge truncation (gate $\le 2.0\%$, conservative against \texttt{zipfit\_gzip\_l6}), and $+1.29\,\text{pp}$ fell slightly short of the $+1.5\,\text{pp}$ superiority threshold.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item SNAP \texttt{skampere3}; independent recompute parity $10^{-6}$; 2-account Reviewer-2 post-QA (\texttt{vals-codex} + \texttt{vals-claude}, both \texttt{GO WITH CAVEATS}); \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/13_lean4_7b_powered_length_structure_start_13Dec2026/results.md} (commit \texttt{3ed8318}).
+\end{itemize}

@@ -1,0 +1,31 @@
+%% title: Deconfounded Zstd Target-Dictionary Compression vs. OLS-Residualized NCD and Dense BGE-kNN on 7B Lean 4 ProofNet\# (12-21-2026)
+%% result-date: 12-21-2026
+%% result-time: 10:51
+%% experiment: 15_deconfounded_compression_vs_embedding_knn_start_20Dec2026
+%% headline: H15a SUPPORTED for Zstd target dictionary: \texttt{zstd\_dict\_gain} (7.00\% faithful@1, 0.98 s CPU, \#1/11) beats LMR by +1.85 pp (Holm p<0.0001) and \texttt{zstd\_dict\_lenstrat} (KS=0.012) beats random by +1.92 pp (Holm p<0.0001), while 110M BGE-kNN (5.63\%, 155.7 s GPU) trails compression on compile@1 (-3.25 pp, Holm p=0.0004).
+
+\subsection*{Bottom line}
+Extending Experiment~13's byte-pinned \texttt{Qwen/Qwen2.5-7B} ProofNet\# benchmark ($n=186$, $0/114{,}656$ $13$-gram overlap, $3$ seeds, strict \texttt{autoImplicit false}) with four new arms ($12$ fine-tuning runs, independent QA parity $2.78 \times 10^{-17}$) demonstrated that a $52\,\text{KB}$ trained Zstandard (\texttt{zstd}) target dictionary (\texttt{zstd\_dict\_gain}, $0.98\,\text{s}$ CPU, $41.4\times$ faster than \texttt{zipfit\_gzip\_l6}) ranks \#1 overall at $7.00\%$ \texttt{faithful@1} ($21.17\%$ \texttt{compile@1}), beating \texttt{length\_matched\_random} by $+1.85\,\text{pp}$ $[+0.88, +3.00]$ (Holm $p<0.0001$, $3/3$ seeds, $+4.65\,\text{pp}$ \texttt{compile@1}), while $100$-bin pool-length-stratified \texttt{zstd\_dict\_lenstrat} ($5.81\%$, $\mathrm{KS}=0.012$ vs.\ \texttt{random}) beats \texttt{random} by $+1.92\,\text{pp}$ $[+0.96, +3.15]$ (Holm $p<0.0001$, $3/3$ seeds, $+6.27\,\text{pp}$ \texttt{compile@1}), clearing both $+1.5\,\text{pp}$ and $+25\%$ relative preregistered bars. Conversely, naive pool-wide OLS length residualization (\texttt{ncd\_ols\_resid}, $4.42\%$) failed ($+0.53\,\text{pp}$ vs.\ \texttt{random}, $p=0.263$), and $110\text{M}$-parameter dense retrieval (\texttt{BAAI/bge-base-en-v1.5} \texttt{embedding\_knn}, $155.7\,\text{s}$ GPU, $5.63\%$) beat \texttt{random} ($+1.74\,\text{pp}$, Holm $p=0.0072$) without outperforming CPU compression ($-0.81\,\text{pp}$ vs.\ \texttt{zipfit\_gzip\_l6} on \texttt{faithful@1}, Holm $p=0.1600$; $-3.25\,\text{pp}$ worse on \texttt{compile@1}, Holm $p=0.0004$).
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r l@{}}
+\toprule
+Primary Holm Contrast ($A - B$, $10\text{k}$ Bootstrap) & $\Delta$\texttt{faithful@1} [95\% CI] & Holm $p$ & Seeds ($>0$) & W / L / T ($186$) & $\Delta$\texttt{compile@1} (Holm $p$) \\ \midrule
+\texttt{zstd\_dict\_gain} $-$ \texttt{length\_matched\_random} & $+1.85\,\text{pp}$ $[+0.88, +3.00]$ & $<0.0001$ & $3/3$ & $39 / 10 / 137$ & $+4.65\,\text{pp}$ ($<0.0001$) \\
+\texttt{zstd\_dict\_lenstrat} $-$ \texttt{random} ($\mathrm{KS}=0.012$) & $+1.92\,\text{pp}$ $[+0.96, +3.15]$ & $<0.0001$ & $3/3$ & $36 / 11 / 139$ & $+6.27\,\text{pp}$ ($<0.0001$) \\
+\texttt{embedding\_knn} $-$ \texttt{random} ($\mathrm{KS}=0.039$) & $+1.74\,\text{pp}$ $[+0.54, +3.16]$ & $0.0072$ & $3/3$ & $27 / 15 / 144$ & $+3.56\,\text{pp}$ ($<0.0001$) \\
+\texttt{zstd\_dict\_gain} $-$ \texttt{zstd\_dict\_lenstrat} & $+1.19\,\text{pp}$ $[+0.10, +2.45]$ & $0.0608$ & $3/3$ & $32 / 19 / 135$ & $+2.24\,\text{pp}$ ($0.0028$) \\
+\texttt{embedding\_knn} $-$ \texttt{zipfit\_gzip\_l6} & $-0.81\,\text{pp}$ $[-2.06, +0.29]$ & $0.1600$ & $0/3$ & $20 / 32 / 134$ & $-3.25\,\text{pp}$ ($0.0004$) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item Unparsed judge rate ($226/5{,}847 = 3.87\%$) exceeded Experiment~13's $2.0\%$ gate due to \texttt{max\_tokens=512} truncation; worst-case adversarial imputation and Two One-Sided Tests (TOST) equivalence bounds are closed in Experiment~16.
+  \item Single backbone (\texttt{Qwen2.5-7B}) and single domain (Lean~4 ProofNet\#, $n=186$).
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item SNAP \texttt{skampere3}; 2-account Reviewer-2 post-QA (\texttt{stanford-claude} + \texttt{vals-codex}, both \texttt{GO WITH CAVEATS}); \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/15_deconfounded_compression_vs_embedding_knn_start_20Dec2026/results.md} (commit \texttt{7c3153f}).
+\end{itemize}
