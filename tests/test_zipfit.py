@@ -6,8 +6,14 @@ import warnings
 import pytest
 
 import example2
+import zip_fit
 import zip_fit.zipfit as zipfit_module
-from zip_fit import ZIPFIT, compute_zipfit_alignment
+from zip_fit import (
+    ZIPFIT,
+    build_target_zdict,
+    compute_zdict_gain,
+    compute_zipfit_alignment,
+)
 
 
 PYTHON_SAMPLE_A = (
@@ -83,7 +89,7 @@ def test_empty_inputs_return_zero():
     assert compute_zipfit_alignment([], []) == 0.0
 
 
-@pytest.mark.parametrize("algorithm", ["lz4", "lzma"])
+@pytest.mark.parametrize("algorithm", ["lz4", "lz4_block", "lzma"])
 def test_builtin_and_core_algorithms(algorithm):
     identical = compute_zipfit_alignment(
         [PYTHON_SAMPLE_A], [PYTHON_SAMPLE_A], compression_algorithm=algorithm
@@ -130,6 +136,13 @@ def test_unsupported_algorithm_raises_value_error():
         ZIPFIT(None, None, k=1, compression_algorithm="unknown_algo")
 
 
+def test_zdict_rejected_as_ncd_algorithm():
+    with pytest.raises(ValueError, match="scoring_mode='zdict'"):
+        ZIPFIT(None, None, k=1, compression_algorithm="zdict")
+    with pytest.raises(ValueError, match="scoring_mode='zdict'"):
+        compute_zipfit_alignment([PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B], compression_algorithm="zdict")
+
+
 def test_missing_optional_backend_raises_clear_importerror(monkeypatch):
     monkeypatch.setitem(sys.modules, "zstandard", None)
     with pytest.raises(ImportError, match=r"zip-fit\[compression\]"):
@@ -158,6 +171,24 @@ def test_cache_eviction_and_zero_cache():
     assert zf_nocache.compress_cache == {}
 
 
+def test_immutable_config_and_cache_invalidation_guard():
+    zf = ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=1)
+    size_gzip = zf.compress(PYTHON_SAMPLE_A * 4)
+
+    with pytest.raises(AttributeError):
+        zf.compression_algorithm = "lz4"  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        zf.compress_level = 9  # type: ignore[misc]
+    with pytest.raises(AttributeError):
+        zf.scoring_mode = "zdict"  # type: ignore[misc]
+
+    # Defense-in-depth: even if private attribute is forced, cache invalidates instead of serving stale sizes
+    zf._compression_algorithm = "lz4"
+    zf._compress_level = 0
+    size_lz4 = zf.compress(PYTHON_SAMPLE_A * 4)
+    assert size_lz4 != size_gzip
+
+
 def test_ncd_and_similarity():
     zf = ZIPFIT(None, None, k=1, compression_algorithm="gzip")
     assert zf.normalized_compression_distance(0, 0, 0) == 0.0
@@ -169,7 +200,7 @@ def test_ncd_and_similarity():
     assert 0.0 < sim < 1.0
 
 
-def test_load_jsonl_and_process_datasets(tmp_path):
+def test_load_jsonl_fail_fast_and_preserves_existing_output(tmp_path):
     jsonl_file = tmp_path / "data.jsonl"
     jsonl_file.write_text(
         json.dumps({"text": "first"}) + "\n\n" + json.dumps({"text": "second"}) + "\n",
@@ -182,11 +213,27 @@ def test_load_jsonl_and_process_datasets(tmp_path):
         "second",
     ]
 
-    assert zf.load_jsonl(str(tmp_path / "missing.jsonl")) == []
+    with pytest.raises(FileNotFoundError):
+        zf.load_jsonl(str(tmp_path / "missing.jsonl"))
 
     bad_json = tmp_path / "bad.jsonl"
     bad_json.write_text("{not valid json}\n", encoding="utf-8")
-    assert zf.load_jsonl(str(bad_json)) == []
+    with pytest.raises(json.JSONDecodeError, match="Line 1"):
+        zf.load_jsonl(str(bad_json))
+
+    # Ensure a failing run() never overwrites a pre-existing output file with empty data
+    existing_out = tmp_path / "existing_out.jsonl"
+    sentinel = json.dumps({"text": "keep_me"}) + "\n"
+    existing_out.write_text(sentinel, encoding="utf-8")
+    zf_bad_run = ZIPFIT(
+        source_dataset=str(tmp_path / "missing_source.jsonl"),
+        target_dataset=str(jsonl_file),
+        k=1,
+        output_file=str(existing_out),
+    )
+    with pytest.raises(FileNotFoundError):
+        zf_bad_run.run()
+    assert existing_out.read_text(encoding="utf-8") == sentinel
 
     with pytest.raises(ValueError, match="Invalid input"):
         zf.load_and_process_datasets("not_a_jsonl.txt", None, None)
@@ -227,7 +274,10 @@ def test_run_end_to_end_jsonl_and_local_closures(tmp_path):
         )
         zf.run()
 
-    selected = [json.loads(line)["text"] for line in out_path.read_text(encoding="utf-8").splitlines()]
+    selected = [
+        json.loads(line)["text"]
+        for line in out_path.read_text(encoding="utf-8").splitlines()
+    ]
     assert selected == [PYTHON_SAMPLE_B]
 
     # Verify local unpicklable closures for load_fn/parse_fn do not break macOS spawn Pool
@@ -270,20 +320,16 @@ def test_edge_cases_validation_and_pathlike(tmp_path):
     jsonl_file.write_text(json.dumps({"text": "hello"}) + "\n", encoding="utf-8")
     zf = ZIPFIT(None, None, k=1)
 
-    # PathLike object works without AttributeError
     assert zf.load_and_process_datasets(jsonl_file, None, None) == ["hello"]
 
-    # Non-path object without load_fn/parse_fn raises ValueError, not AttributeError
     with pytest.raises(ValueError, match="Invalid input"):
         zf.load_and_process_datasets(["hello"], None, None)
 
-    # Providing only one of load_fn / parse_fn raises ValueError instead of silently ignoring it
     with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
         zf.load_and_process_datasets(str(jsonl_file), lambda p: ["x"], None)
     with pytest.raises(ValueError, match="Both load_fn and parse_fn"):
         zf.load_and_process_datasets(str(jsonl_file), None, lambda x: x)
 
-    # bool or out-of-range compress_level rejected cleanly
     with pytest.raises(TypeError, match="compress_level must be an int"):
         ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=False)
     with pytest.raises(ValueError, match="gzip compress_level must be in 0..9"):
@@ -295,7 +341,6 @@ def test_deterministic_tie_breaking_in_ranking():
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", UserWarning)
         zf_tie = ZIPFIT(None, None, k=1, compression_algorithm="gzip", compress_level=0)
-    # Two distinct equal-length strings under store mode produce identical NCD against target
     candidates = ["aaaa_first_candidate", "bbbb_equal_candidate"]
     targets = ["target_reference_1", "target_reference_2", "target_reference_3"]
     first_picks = [
@@ -303,7 +348,6 @@ def test_deterministic_tie_breaking_in_ranking():
     ]
     assert first_picks == ["aaaa_first_candidate", "aaaa_first_candidate"]
 
-    # Identical source entries receive bit-identical mean scores
     dup_ranked = zf.rank_sequences_by_alignment(
         [PYTHON_SAMPLE_B, PYTHON_SAMPLE_B], [PYTHON_SAMPLE_A, PROSE_SAMPLE]
     )
@@ -331,6 +375,7 @@ def test_setup_py_and_pyproject_parity():
     setup_kwargs = {kw.arg: kw.value for kw in setup_call.keywords if kw.arg}
 
     assert ast.literal_eval(setup_kwargs["version"]) == project["version"]
+    assert zip_fit.__version__ == project["version"]
     assert ast.literal_eval(setup_kwargs["install_requires"]) == project["dependencies"]
     assert (
         ast.literal_eval(setup_kwargs["extras_require"])
@@ -353,13 +398,19 @@ def test_setup_py_and_pyproject_parity():
 def test_compress_level_bounds_and_zstd_validation(monkeypatch):
     import types
 
-    for algo, bad_levels in [("lz4", (-1, 17)), ("lzma", (-1, 10))]:
+    for algo, bad_levels in [
+        ("lz4", (-1, 17)),
+        ("lz4_block", (-1, 13)),
+        ("lzma", (-1, 10)),
+    ]:
         for level in bad_levels:
             with pytest.raises(ValueError, match=f"{algo} compress_level must be in"):
                 ZIPFIT(None, None, k=1, compression_algorithm=algo, compress_level=level)
 
     assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4", compress_level=0) > 0.0
     assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4", compress_level=16) > 0.0
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4_block", compress_level=0) > 0.0
+    assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lz4_block", compress_level=9) > 0.0
     assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lzma", compress_level=0) > 0.0
     assert compute_zipfit_alignment(["a" * 30], ["a" * 30], compression_algorithm="lzma", compress_level=9) > 0.0
 
@@ -410,9 +461,13 @@ def test_init_validation_and_cache_resize():
     for item in ("a", "b", "c", "d"):
         zf_shrink.compress(item)
     zf_shrink.cache_size = 2
+    assert len(zf_shrink.compress_cache) == 2
     zf_shrink.compress("e")
     assert len(zf_shrink.compress_cache) <= 2
     assert "e" in zf_shrink.compress_cache
+
+    zf_shrink.cache_size = 0
+    assert zf_shrink.compress_cache == {}
 
 
 def test_load_jsonl_schema_and_midfile_decode_error(tmp_path):
@@ -435,16 +490,131 @@ def test_load_jsonl_schema_and_midfile_decode_error(tmp_path):
 
     mid_bad = tmp_path / "mid_bad.jsonl"
     mid_bad.write_text(json.dumps({"text": "ok"}) + "\n{bad\n", encoding="utf-8")
-    assert zf.load_jsonl(mid_bad) == []
+    with pytest.raises(json.JSONDecodeError, match="Line 2"):
+        zf.load_jsonl(mid_bad)
 
 
-def test_empty_and_whitespace_texts():
-    for algo in ("gzip", "lz4", "lzma"):
+def test_empty_and_whitespace_guard():
+    for algo in ("gzip", "lz4", "lz4_block", "lzma"):
         assert compute_zipfit_alignment([""], [""], compression_algorithm=algo) == pytest.approx(1.0)
+        assert compute_zipfit_alignment([""], ["hello"], compression_algorithm=algo) == 0.0
+        assert compute_zipfit_alignment(["hello"], [""], compression_algorithm=algo) == 0.0
         assert compute_zipfit_alignment(["   "], ["   "], compression_algorithm=algo) > 0.0
-    zf = ZIPFIT(None, None, k=2, compression_algorithm="gzip")
-    ranked = zf.rank_sequences_by_alignment(["", "   ", PYTHON_SAMPLE_A], [PYTHON_SAMPLE_A])
-    assert ranked[0][0] == PYTHON_SAMPLE_A
+
+    # Default filter_empty=True strips empty/whitespace records from selection completely
+    zf_filtered = ZIPFIT(None, None, k=5, compression_algorithm="gzip")
+    ranked = zf_filtered.rank_sequences_by_alignment(
+        ["", "   ", "\n\t", PYTHON_SAMPLE_B], ["hello"]
+    )
+    assert len(ranked) == 1
+    assert ranked[0][0] == PYTHON_SAMPLE_B
+
+    # Even with filter_empty=False, "" scores 0.0 against non-empty targets (no 0.80 gzip-1 header artifact)
+    zf_unfiltered = ZIPFIT(
+        None, None, k=5, compression_algorithm="gzip", filter_empty=False
+    )
+    ranked_unfiltered = zf_unfiltered.rank_sequences_by_alignment(
+        ["", PYTHON_SAMPLE_B], ["def short_target(x): return x + 1"]
+    )
+    assert ranked_unfiltered[0][0] == PYTHON_SAMPLE_B
+    assert dict(ranked_unfiltered)[""] == 0.0
+
+
+def test_lz4_block_and_zdict_cross_length_domain_separation():
+    targets = [
+        "theorem ring_comm_add (R : Type*) [CommRing R] (a b : R) : a + b = b + a := by ring",
+        "theorem nat_le_succ_step (n m : Nat) (h : n ≤ m) : n ≤ Nat.succ m := Nat.le_step h",
+        "theorem finset_sum_empty_zero (α : Type*) (s : Finset α) (h : s = ∅) : ∑ x ∈ s, (0 : Int) = 0 := by simp [h]",
+        "theorem subgroup_inv_mem_iff (G : Type*) [Group G] (H : Subgroup G) (g : G) : g⁻¹ ∈ H ↔ g ∈ H := H.inv_mem_iff",
+        "theorem continuous_comp_map (X Y Z : Type*) [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z] (f : X → Y) (g : Y → Z) (hf : Continuous f) (hg : Continuous g) : Continuous (g ∘ f) := hg.comp hf",
+    ]
+    distinct_theorems = [
+        "theorem prime_dvd_mul_left (p a b : Nat) (hp : Nat.Prime p) (h : p ∣ a * b) : p ∣ a ∨ p ∣ b := hp.dvd_mul.mp h",
+        "theorem real_sq_nonneg_bound (x y : Real) : 0 ≤ (x - y) ^ 2 := sq_nonneg (x - y)",
+        "theorem list_length_append_eq (α : Type*) (xs ys : List α) : (xs ++ ys).length = xs.length + ys.length := List.length_append xs ys",
+        "theorem linear_map_ker_zero (K V W : Type*) [Field K] [AddCommGroup V] [Module K V] [AddCommGroup W] [Module K W] (T : V →ₗ[K] W) : (0 : V) ∈ LinearMap.ker T := T.map_zero",
+        "theorem metric_dist_triangle_ineq (M : Type*) [MetricSpace M] (x y z : M) : dist x z ≤ dist x y + dist y z := dist_triangle x y z",
+        "theorem zmod_val_lt_modulus (n : Nat) [NeZero n] (a : ZMod n) : a.val < n := a.val_lt",
+        "theorem ideal_quotient_mk_surj (R : Type*) [CommRing R] (I : Ideal R) : Function.Surjective (Ideal.Quotient.mk I) := Ideal.Quotient.mk_surjective",
+        "theorem polynomial_eval_add_hom (R : Type*) [CommSemiring R] (p q : Polynomial R) (x : R) : (p + q).eval x = p.eval x + q.eval x := Polynomial.eval_add",
+        "theorem filter_tendsto_const_nhds (X Y : Type*) [TopologicalSpace Y] (c : Y) (l : Filter X) : Filter.Tendsto (fun _ => c) l (nhds c) := tendsto_const_nhds",
+        "theorem matrix_transpose_involutive (m n R : Type*) (A : Matrix m n R) : Aᵀᵀ = A := Matrix.transpose_transpose A",
+        "theorem equiv_symm_apply_eq (α β : Type*) (e : α ≃ β) (x : α) : e.symm (e x) = x := e.symm_apply_apply x",
+        "theorem set_inter_subset_left_mem (α : Type*) (A B : Set α) (x : α) (hx : x ∈ A ∩ B) : x ∈ A := hx.1",
+        "theorem order_iso_monotone_map (α β : Type*) [Preorder α] [Preorder β] (f : α ≃o β) : Monotone f := f.monotone",
+        "theorem complex_norm_sq_eq_abs (z : Complex) : Complex.normSq z = z.re * z.re + z.im * z.im := rfl",
+        "theorem measure_empty_set_zero (Ω : Type*) [MeasurableSpace Ω] (μ : MeasureTheory.Measure Ω) : μ ∅ = 0 := MeasureTheory.measure_empty",
+    ]
+    long_lean = "\n".join(distinct_theorems)
+    short_prose = PROSE_SAMPLE
+
+    # Framed gzip-1 suffers header+length collapse (short prose outscores 15-theorem Lean doc)
+    framed_scores = dict(
+        ZIPFIT(None, None, k=2, compression_algorithm="gzip").rank_sequences_by_alignment(
+            [long_lean, short_prose], targets
+        )
+    )
+    assert framed_scores[short_prose] > framed_scores[long_lean]
+
+    # Headerless lz4_block restores domain ordering across length tiers
+    block_ranked = ZIPFIT(
+        None, None, k=2, compression_algorithm="lz4_block"
+    ).rank_sequences_by_alignment([short_prose, long_lean], targets)
+    assert block_ranked[0][0] == long_lean
+    assert block_ranked[0][1] > block_ranked[1][1]
+
+    # O(N) zdict gain also ranks long_lean above off-domain short_prose (which scores <= 0)
+    zdict_scores = compute_zdict_gain([long_lean, short_prose], targets, max_workers=1)
+    assert zdict_scores[0] > 0.0
+    assert zdict_scores[0] > zdict_scores[1]
+
+    zf_zdict = ZIPFIT(None, None, k=1, scoring_mode="zdict", max_workers=1)
+    zdict_ranked = zf_zdict.rank_sequences_by_alignment([short_prose, long_lean], targets)
+    assert zdict_ranked == [(long_lean, pytest.approx(zdict_scores[0]))]
+
+
+def test_zdict_dictionary_truncation_and_validation():
+    t1 = "alpha_" * 4000  # 24,000 B
+    t2 = "omega_" * 3000  # 18,000 B
+    d = build_target_zdict([t1, t2], max_dict_bytes=32768)
+    assert len(d) == 32768
+    assert d.endswith(t2.encode("utf-8"))
+
+    assert build_target_zdict(["", "   "]) == b""
+    assert compute_zdict_gain(["", PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B])[0] == 0.0
+    assert compute_zdict_gain([PYTHON_SAMPLE_A], ["", "   "]) == [0.0]
+
+    with pytest.raises(ValueError, match="zdict compress_level must be in 1..9"):
+        compute_zdict_gain([PYTHON_SAMPLE_A], [PYTHON_SAMPLE_B], compress_level=0)
+    with pytest.raises(ValueError, match="max_dict_bytes must be <= 32768"):
+        build_target_zdict([PYTHON_SAMPLE_A], max_dict_bytes=40000)
+
+
+def test_max_workers_token_budget_and_include_scores(tmp_path):
+    src = tmp_path / "src.jsonl"
+    tgt = tmp_path / "tgt.jsonl"
+    out = tmp_path / "out.jsonl"
+    candidates = [PROSE_SAMPLE, PYTHON_SAMPLE_B, PYTHON_SAMPLE_A]
+    src.write_text("".join(json.dumps({"text": c}) + "\n" for c in candidates), encoding="utf-8")
+    tgt.write_text(json.dumps({"text": PYTHON_SAMPLE_A}) + "\n", encoding="utf-8")
+
+    # Token budget admitting only the top-1 Python function (~32 whitespace tokens)
+    zf = ZIPFIT(
+        source_dataset=src,
+        target_dataset=tgt,
+        k=3,
+        output_file=out,
+        scoring_mode="zdict",
+        max_workers=1,
+        token_budget=45,
+        include_scores=True,
+    )
+    zf.run()
+    rows = [json.loads(line) for line in out.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 1
+    assert rows[0]["id"] == 2
+    assert rows[0]["text"] == PYTHON_SAMPLE_A
+    assert isinstance(rows[0]["score"], float) and rows[0]["score"] > 0.0
 
 
 def test_lazy_import_without_optional_deps():
@@ -457,6 +627,8 @@ def test_lazy_import_without_optional_deps():
         "import zip_fit",
         "score = zip_fit.compute_zipfit_alignment(['def f(): pass'], ['def g(): pass'], compression_algorithm='gzip')",
         "assert 0.0 <= score <= 1.0",
+        "gain = zip_fit.compute_zdict_gain(['def f(): return 1'], ['def g(): return 1'])[0]",
+        "assert isinstance(gain, float)",
     ])
     proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr

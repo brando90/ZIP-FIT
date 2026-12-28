@@ -3,7 +3,7 @@ from setuptools import find_namespace_packages, setup
 
 setup(
     name="zip-fit",
-    version="1.0.8",
+    version="1.1.0",
     author="Elyas Obbad",
     author_email="eobbad@stanford.edu",
     description="Data Selection via Compression-Based Alignment",

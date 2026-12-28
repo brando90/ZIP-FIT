@@ -1,0 +1,73 @@
+{
+  "zip_fit_version": "1.1.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python_version": "3.11.6",
+  "zlib_version": "1.2.11",
+  "total_audit_sec": 7.895,
+  "parity_vs_exp10": {
+    "gzip": {
+      "max_abs_diff_vs_exp10_ref": 0.0,
+      "matched_auroc": 1.0,
+      "mixed_auroc": 0.5694444444444444,
+      "mixed_precision_at_30": 1.0,
+      "mixed_precision_at_60": 0.5,
+      "long_pn_mean": 0.06934056626584344,
+      "short_prose_mean": 0.188972719261498,
+      "single_thread_mixed_ms": 854.71
+    },
+    "lz4": {
+      "max_abs_diff_vs_exp10_ref": 0.0,
+      "matched_auroc": 1.0,
+      "mixed_auroc": 0.5694444444444444,
+      "mixed_precision_at_30": 1.0,
+      "mixed_precision_at_60": 0.5,
+      "long_pn_mean": 0.04959153672210066,
+      "short_prose_mean": 0.12884814273368936,
+      "single_thread_mixed_ms": 142.54
+    },
+    "lz4_block": {
+      "max_abs_diff_vs_exp10_ref": 0.0,
+      "matched_auroc": 1.0,
+      "mixed_auroc": 0.9982253086419752,
+      "mixed_precision_at_30": 1.0,
+      "mixed_precision_at_60": 0.9833333333333333,
+      "long_pn_mean": 0.03353183583728549,
+      "short_prose_mean": -0.0009269032122583891,
+      "single_thread_mixed_ms": 149.9
+    },
+    "zdict": {
+      "max_abs_diff_vs_exp10_ref": 0.0,
+      "matched_auroc": 1.0,
+      "mixed_auroc": 1.0,
+      "mixed_precision_at_30": 1.0,
+      "mixed_precision_at_60": 1.0,
+      "long_pn_mean": 0.09062478952876825,
+      "short_prose_mean": -0.09412504230562502,
+      "single_thread_mixed_ms": 15.6
+    }
+  },
+  "empty_string_guard_audit": {
+    "legacy_gzip1_empty_vs_hello": 0.8,
+    "legacy_gzip1_empty_vs_proofnet_valid185": 0.146213,
+    "long_proofnet_30_gzip1_mean": 0.069341,
+    "long_proofnet_30_gzip1_max": 0.093623,
+    "fraction_long_proofnet_beaten_by_legacy_empty": 1.0,
+    "v1_1_0_alignment_empty_vs_hello": 0.0,
+    "v1_1_0_alignment_empty_vs_pn_valid": 0.0,
+    "v1_1_0_filter_empty_true_blank_selected_count": 0,
+    "v1_1_0_filter_empty_false_empty_score": 0.0
+  },
+  "memory_and_scaling_2000x185": {
+    "n_candidates": 2000,
+    "n_targets": 185,
+    "n_pairs": 370000,
+    "legacy_defaultdict_list_peak_mib": 11.75,
+    "v1_1_0_ncd_lz4_block_peak_mib": 0.417,
+    "v1_1_0_zdict_peak_mib": 0.476,
+    "peak_memory_reduction_ratio_ncd": 28.19,
+    "v1_1_0_lz4_block_single_thread_ms": 2537.73,
+    "v1_1_0_zdict_single_thread_ms": 136.43,
+    "zdict_speedup_over_lz4_block_at_2000x185": 18.6,
+    "target_zdict_byte_len": 30175
+  }
+}
