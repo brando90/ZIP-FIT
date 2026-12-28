@@ -42,7 +42,7 @@ Figure~\ref{fig:profiling_run_times} profiles selection wall time vs.\ final tes
 \label{app:sec:cpu_mechanics_setup}
 All Section~\ref{sec:mechanics} experiments ran deterministically on a single CPU thread (\nolinkurl{macOS-27.2.1-arm64}, 10-core Apple Silicon ARM64, Python~3.11.6, \texttt{zlib}~1.2.11, \texttt{lz4}~4.4.5, \nolinkurl{scikit-learn}~1.8.0rc1) in $76.95\,\text{s}$ total via \nolinkurl{experiments/10_dmlr_submission_v2_start_29Nov2026/run_cpu_mechanics_study.py}.
 Measured empty-input container overhead bytes confirm: \texttt{gzip-1} $= 20\,\text{B}$, \texttt{lz4.frame-0} $= 11\,\text{B}$ (header+endmark), raw \texttt{DEFLATE} (\texttt{wbits=-15}) $= 2\,\text{B}$, and headerless \texttt{lz4.block(store\_size=False)} $= 1\,\text{B}$.
-To avoid synthetic repetition bias, the $186$ off-domain English prose items are completely unique ($186/186$ distinct strings, mean pairwise word Jaccard $= 0.0118$, max $= 0.1379$, corpus \texttt{gzip-6} ratio $= 0.4563$).
+To avoid synthetic repetition bias, the $186$ off-domain English prose items are completely unique ($186/186$ distinct strings; mean pairwise word Jaccard $= 0.0118$, max $= 0.1379$ on the first $60$ items [$0.0124$, max $= 0.1482$ across all $186$]; corpus \texttt{gzip-6} ratio $= 0.4563$).
 
 \section{Qualitative Top-10 Selections and Length-Ceiling Diagnosis}
 \label{sec:qualitative}

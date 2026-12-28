@@ -122,9 +122,11 @@ def _parse_jsonl_text(line: str, line_num: int) -> str:
     try:
         record = json.loads(line)
     except json.JSONDecodeError as exc:
-        raise json.JSONDecodeError(
+        wrapped = json.JSONDecodeError(
             f"Line {line_num}: {exc.msg}", exc.doc, exc.pos
-        ) from exc
+        )
+        wrapped.lineno = line_num
+        raise wrapped from exc
     if not isinstance(record, dict) or not isinstance(record.get("text"), str):
         raise ValueError(
             f"Invalid JSONL record on line {line_num}: "
@@ -225,9 +227,11 @@ def _similarity_worker(
     return (source_idx, 1.0 - ZIPFIT.normalized_compression_distance(c1, c2, c12))
 
 
-def _zdict_score_one(text: str, zdict_bytes: bytes, level: int) -> float:
+def _zdict_score_one(
+    text: str, zdict_bytes: bytes, level: int, filter_empty: bool = True
+) -> float:
     _validate_str("candidate", text)
-    if not text or not zdict_bytes:
+    if (filter_empty and not text.strip()) or not text or not zdict_bytes:
         return 0.0
     xb = text.encode("utf-8")
     if not xb:
@@ -239,9 +243,9 @@ def _zdict_score_one(text: str, zdict_bytes: bytes, level: int) -> float:
     return (c_raw - c_dict) / len(xb)
 
 
-def _zdict_worker(args: Tuple[str, bytes, int]) -> float:
-    text, zdict_bytes, level = args
-    return _zdict_score_one(text, zdict_bytes, level)
+def _zdict_worker(args: Tuple[str, bytes, int, bool]) -> float:
+    text, zdict_bytes, level, filter_empty = args
+    return _zdict_score_one(text, zdict_bytes, level, filter_empty)
 
 
 def build_target_zdict(
@@ -306,22 +310,25 @@ def compute_zdict_gain(
     level = _resolve_zdict_level(compress_level)
     num_workers = _resolve_num_workers(max_workers)
     candidate_list = [_validate_str("candidate", c) for c in candidates]
-    if not candidate_list:
-        return []
     zdict_bytes = build_target_zdict(
         targets,
         max_dict_bytes=max_dict_bytes,
         separator=separator,
         filter_empty=filter_empty,
     )
+    if not candidate_list:
+        return []
     if not zdict_bytes:
         return [0.0] * len(candidate_list)
 
     if num_workers == 1 or len(candidate_list) < 256:
-        return [_zdict_score_one(c, zdict_bytes, level) for c in candidate_list]
+        return [
+            _zdict_score_one(c, zdict_bytes, level, filter_empty)
+            for c in candidate_list
+        ]
 
     chunksize = _pool_chunksize(len(candidate_list), num_workers)
-    worker_args = [(c, zdict_bytes, level) for c in candidate_list]
+    worker_args = [(c, zdict_bytes, level, filter_empty) for c in candidate_list]
     with Pool(num_workers) as pool:
         return pool.map(_zdict_worker, worker_args, chunksize=chunksize)
 
@@ -334,9 +341,9 @@ class ZIPFIT:
       pairwise similarity ``1 - NCD(s, t)`` across ``target_dataset`` using
       ``compression_algorithm`` (``'lz4'``, ``'lz4_block'``, ``'gzip'``,
       ``'zstd'``, ``'brotli'``, or ``'lzma'``).
-    - ``scoring_mode='zdict'``: ranks ``source_dataset`` in O(N) time by
+    - ``scoring_mode='zdict'``: scores ``source_dataset`` in O(N) time by
       asymmetric raw-DEFLATE target-dictionary per-byte compression gain
-      ``(C_raw(s) - C_dict(s)) / |s|``.
+      ``(C_raw(s) - C_dict(s)) / |s|`` (followed by O(N log N) sorting).
     """
 
     def __init__(
@@ -349,7 +356,7 @@ class ZIPFIT:
         target_load_fn: Optional[Callable[[Any], List[Any]]] = None,
         target_parse_fn: Optional[Callable[[Any], str]] = None,
         output_file: Union[str, os.PathLike] = "top_k_sequences.jsonl",
-        compression_algorithm: str = "lz4",
+        compression_algorithm: Optional[str] = None,
         compress_level: Optional[int] = None,
         cache_size: int = 100000,
         *,
@@ -403,16 +410,20 @@ class ZIPFIT:
         self._include_scores = _validate_bool("include_scores", include_scores)
 
         if scoring_mode == "zdict":
-            self._compression_algorithm = compression_algorithm
-            if compression_algorithm not in SUPPORTED_ALGORITHMS and compression_algorithm != "zdict":
+            if compression_algorithm is not None and compression_algorithm != "zdict":
                 raise ValueError(
-                    f"Unsupported compression algorithm: {compression_algorithm}"
+                    "scoring_mode='zdict' uses stdlib zlib raw-DEFLATE target dictionaries "
+                    f"and is incompatible with compression_algorithm={compression_algorithm!r}; "
+                    "omit compression_algorithm or pass compression_algorithm='zdict'."
                 )
+            self._compression_algorithm = "zdict"
             self._compress_level: Optional[int] = _resolve_zdict_level(compress_level)
         else:
-            self._compression_algorithm = compression_algorithm
+            resolved_algo = "lz4" if compression_algorithm is None else compression_algorithm
+            _validate_str("compression_algorithm", resolved_algo)
+            self._compression_algorithm = resolved_algo
             self._compress_level = _resolve_compress_level(
-                compression_algorithm, compress_level
+                resolved_algo, compress_level
             )
         self._cache_config: Tuple[str, Optional[int], str] = (
             self._compression_algorithm,
@@ -452,12 +463,17 @@ class ZIPFIT:
 
     @property
     def token_budget(self) -> Optional[int]:
-        """Optional cumulative token budget applied after top-k ranking."""
+        """Optional cumulative token budget applied after top-k ranking.
+
+        If the top-ranked item alone exceeds ``token_budget``, it is skipped so
+        shorter subsequent items can fit; once at least one item is selected,
+        accumulation stops at the first item that would exceed ``token_budget``.
+        """
         return self._token_budget
 
     @property
     def include_scores(self) -> bool:
-        """Whether ``run()`` writes ``source_id`` and ``score`` alongside ``text``."""
+        """Whether ``run()`` writes ``id`` and ``score`` alongside ``text``."""
         return self._include_scores
 
     @property
@@ -480,15 +496,26 @@ class ZIPFIT:
         """Load text strings from a JSONL file expecting a ``'text'`` key per line.
 
         Fails fast by propagating ``FileNotFoundError`` / ``OSError`` on
-        unreadable paths and raising ``json.JSONDecodeError`` or ``ValueError``
-        with the 1-indexed line number on malformed records.
+        unreadable paths and raising ``UnicodeDecodeError``, ``json.JSONDecodeError``
+        (with ``.lineno`` set to the physical 1-indexed line), or ``ValueError``
+        with the 1-indexed physical line number on malformed records.
         """
-        with open(file_path, "r", encoding="utf-8") as f:
-            return [
-                _parse_jsonl_text(line, line_num)
-                for line_num, line in enumerate(f, start=1)
-                if line.strip()
-            ]
+        records: List[str] = []
+        with open(file_path, "rb") as f:
+            for line_num, raw_line in enumerate(f, start=1):
+                try:
+                    line = raw_line.decode("utf-8")
+                except UnicodeDecodeError as exc:
+                    raise UnicodeDecodeError(
+                        exc.encoding,
+                        exc.object,
+                        exc.start,
+                        exc.end,
+                        f"Line {line_num}: {exc.reason}",
+                    ) from exc
+                if line.strip():
+                    records.append(_parse_jsonl_text(line, line_num))
+        return records
 
     def load_and_process_datasets(
         self,
@@ -557,6 +584,11 @@ class ZIPFIT:
 
     def similarity(self, args: Tuple[str, str, int, int, int]) -> Tuple[int, float]:
         """Return ``(source_idx, 1 - NCD)`` for a single source/target pair."""
+        if self._scoring_mode == "zdict":
+            raise ValueError(
+                "ZIPFIT.similarity() is only defined for scoring_mode='ncd'; "
+                "use compute_zdict_gain() or rank_sequences_by_alignment() for 'zdict'."
+            )
         s1, s2, c1, c2, source_idx = args
         _validate_str("source_text", s1)
         _validate_str("target_text", s2)
@@ -567,6 +599,10 @@ class ZIPFIT:
 
     def precompute_gzip_sizes(self, data: List[str]) -> List[int]:
         """Precompute compressed byte sizes for a list of strings."""
+        if self._scoring_mode == "zdict":
+            raise ValueError(
+                "ZIPFIT.precompute_gzip_sizes() is only defined for scoring_mode='ncd'."
+            )
         if not data:
             return []
         for item in data:
@@ -734,7 +770,7 @@ class ZIPFIT:
                 texts_b,
                 compress_level=self._compress_level,
                 max_dict_bytes=self._max_dict_bytes,
-                filter_empty=False,
+                filter_empty=self._filter_empty,
                 max_workers=self._max_workers,
             )
             return float(np.mean(gains)) if gains else 0.0

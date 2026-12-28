@@ -52,7 +52,7 @@ ZIP-FIT/
 │   ├── metrics/                    # TFA, TFCE, Lean 4 pass@k, log-likelihood metrics
 │   └── nn_train/                   # Trainer/SFTTrainer/callbacks
 ├── tests/
-│   └── test_zipfit.py              # Deterministic pytest suite (29 tests) for core zip_fit
+│   └── test_zipfit.py              # Deterministic pytest suite (30 tests) for core zip_fit
 ├── experiments/                    # Numbered experiments + submission packages
 │   ├── 00_model_tokenizers/ .. 08_train_eval_lean4/
 │   ├── 01_dmlr_submission/         # Original DMLR submission package (frozen)
@@ -83,7 +83,7 @@ ZIP-FIT/
 from zip_fit import ZIPFIT, build_target_zdict, compute_zdict_gain, compute_zipfit_alignment
 ```
 
-- `ZIPFIT(..., compression_algorithm="lz4", compress_level=None, scoring_mode="ncd")` supports pairwise NCD backends `("gzip", "lz4", "lz4_block", "zstd", "brotli", "lzma")` with paper-aligned `compress_level=None` defaults (`"gzip" -> 1`, `"lz4" -> 0`, `"lz4_block" -> 0`, `"zstd" -> 1`, `"brotli" -> None`, `"lzma" -> None`), plus separately named $O(N)$ raw-DEFLATE target-dictionary scoring via `scoring_mode="zdict"` or `compute_zdict_gain(...)`.
+- `ZIPFIT(..., compression_algorithm=None, compress_level=None, scoring_mode="ncd")` supports pairwise NCD backends `("gzip", "lz4", "lz4_block", "zstd", "brotli", "lzma")` with paper-aligned `compress_level=None` defaults (`"gzip" -> 1`, `"lz4" -> 0`, `"lz4_block" -> 0`, `"zstd" -> 1`, `"brotli" -> None`, `"lzma" -> None`; default `compression_algorithm` resolves to `"lz4"` under `"ncd"` and `"zdict"` under `"zdict"`), plus separately named $O(N)$ raw-DEFLATE target-dictionary scoring via `scoring_mode="zdict"` or `compute_zdict_gain(...)` (explicitly rejecting incompatible pairwise `compression_algorithm` values in `"zdict"` mode).
 - Configuration properties (`compression_algorithm`, `compress_level`, `scoring_mode`, `max_dict_bytes`, `filter_empty`, `max_workers`, `token_budget`, `include_scores`) are immutable after initialization; `load_jsonl` fails fast on missing files or malformed JSONL lines and `run()` writes atomically; empty/whitespace records are filtered by default (`filter_empty=True`) and zero-payload pairs score `0.0` against non-empty strings.
 - `zstandard` (`"zstd"`) and `brotli` (`"brotli"`) remain optional lazy backends (`pip install -e ".[compression]"`).
 

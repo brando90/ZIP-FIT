@@ -20,7 +20,7 @@ setup(
         include=["zip_fit*"],
         exclude=["*.tests", "*.tests.*", "tests", "tests.*"],
     ),
-    python_requires=">=3.6",
+    python_requires=">=3.8",
     install_requires=[
         "numpy>=1.21.0",
         "lz4>=3.1.10",

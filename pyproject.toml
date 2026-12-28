@@ -10,7 +10,7 @@ authors = [
 ]
 description = "Data Selection via Compression-Based Alignment"
 readme = "README.md"
-requires-python = ">=3.6"
+requires-python = ">=3.8"
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: Apache Software License",

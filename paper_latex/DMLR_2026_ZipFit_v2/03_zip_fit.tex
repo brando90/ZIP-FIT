@@ -31,16 +31,16 @@ with $\mathrm{NCD}(x_i, x'_j) \defeq 0$ if $\max(C(x_i), C(x'_j)) = 0$, where $x
 \subsection{The Length-Ratio Ceiling Proposition}
 A critical property of Eq.~(\ref{eq:ncd}) is its structural dependence on sequence length and container framing when a source pool contains both short and long documents:
 
-\begin{proposition}[Length-Ratio Ceiling and Header Floor of NCD]
+\begin{proposition}[Length-Ratio Ceiling and Header Decomposition of NCD]
 \label{prop:length_ceiling}
-For any input $s$, decompose its compressed byte length as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/header overhead and $P(s) \ge 0$ is the compressed payload size. For any pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
+For any input $s$, decompose its compressed byte length as $C(s) = c_{\mathrm{hdr}} + P(s)$, where $c_{\mathrm{hdr}} \ge 0$ is a constant per-stream framing/empty-stream overhead and $P(s) \ge 0$ is the additional compressed payload size. For any ordered pair $(x_i, x'_j)$ with $\max(C(x_i), C(x'_j)) > 0$:
 \begin{enumerate}
-    \item \emph{(Exact decomposition \& unrelated-strings header floor)} Pairwise similarity satisfies the exact identity
+    \item \emph{(Exact decomposition \& additive-baseline header contribution)} Ordered pairwise similarity satisfies the exact identity
     \begin{equation}
     \label{eq:ncd_exact}
     1 - \mathrm{NCD}(x_i, x'_j) \;=\; \frac{\bigl(P(x_i) + P(x'_j) - P(x_i \oplus x'_j)\bigr) + c_{\mathrm{hdr}}}{\max\bigl(C(x_i), C(x'_j)\bigr)},
     \end{equation}
-    which equals $c_{\mathrm{hdr}} / \max(C(x_i), C(x'_j))$ whenever $x_i$ and $x'_j$ compress additively ($P(x_i \oplus x'_j) = P(x_i) + P(x'_j)$).
+    which equals $c_{\mathrm{hdr}} / \max(C(x_i), C(x'_j))$ whenever $x_i$ and $x'_j$ compress additively ($P(x_i \oplus x'_j) = P(x_i) + P(x'_j)$) and is bounded below by $c_{\mathrm{hdr}} / \max(C(x_i), C(x'_j))$ whenever payload subadditivity ($P(x_i \oplus x'_j) \le P(x_i) + P(x'_j)$) holds.
     \item \emph{(Length-ratio ceiling)} If concatenating $x_i$ and $x'_j$ obeys payload monotonicity up to boundary slack $\delta \ge 0$, i.e., $P(x_i \oplus x'_j) \ge \max(P(x_i), P(x'_j)) - \delta$, then regardless of shared content,
     \begin{equation}
     \label{eq:length_ceiling}

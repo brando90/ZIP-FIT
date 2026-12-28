@@ -14,19 +14,19 @@ We emphasize that this analysis is \emph{observational} rather than a causal int
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Ordinary Least Squares (OLS) Regression and Leave-One-Out (LOO) Leverage Diagnostics on Figure~\ref{fig:ce_vs_gzip_align}.} Digitized from the $22\,\text{k}$-token centroids in Figure~\ref{fig:ce_vs_gzip_align} (\texttt{n.s.} = non-significant at $\alpha=0.05$). \texttt{ProofNet\_Val} dominates Mistral-7B's linear fit (Cook's $D = 4.724$, $7.09\times$ the standard $4/n=0.67$ threshold).}
+\caption{\textbf{Ordinary Least Squares (OLS) Regression and Leave-One-Out (LOO) Leverage Diagnostics on Figure~\ref{fig:ce_vs_gzip_align}.} Digitized from the $22\,\text{k}$-token centroids in Figure~\ref{fig:ce_vs_gzip_align} (\texttt{n.s.} = non-significant at $\alpha=0.05$; Spearman $p$-values are exact two-sided rank-permutation values over all $n!$ permutations). \texttt{ProofNet\_Val} dominates Mistral-7B's linear fit (Cook's $D = 4.724$, $7.09\times$ the standard $4/n=0.67$ threshold).}
 \label{tab:regression_loo}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lcccccc}
 \toprule
-\textbf{Model / Subset} & \textbf{$n$} & \textbf{OLS $R^2$} & \textbf{OLS $p$} & \textbf{Spearman $\rho$ ($p$)} & \textbf{Max Leverage $h$} & \textbf{Max Cook's $D$} \\
+\textbf{Model / Subset} & \textbf{$n$} & \textbf{OLS $R^2$} & \textbf{OLS $p$} & \textbf{Spearman $\rho$ (exact $p$)} & \textbf{Max Leverage $h$} & \textbf{Max Cook's $D$} \\
 \midrule
-GPT-2 (all plotted corpora) & $7$ & $0.9036$ & $0.00101$ & $-0.9643$ ($0.00045$) & $0.543$ (\texttt{ProofNet\_Val}) & $2.193$ (\texttt{ProofNet\_Val}) \\
-GPT-2 (LOO \texttt{ProofNet\_Val}) & $6$ & $0.9122$ & $0.00298$ & $-0.9429$ ($0.00480$) & $0.602$ (\texttt{LeanDojo}) & $1.314$ (\texttt{C4}) \\
-GPT-2 (5 shared non-Lean corpora) & $5$ & $0.8323$ & $0.03075$ & $-0.9000$ ($0.03739$) & $0.612$ (\texttt{AF}) & $1.344$ (\texttt{C4}) \\
+GPT-2 (all plotted corpora) & $7$ & $0.9036$ & $0.00101$ & $-0.9643$ ($0.00278$) & $0.543$ (\texttt{ProofNet\_Val}) & $2.193$ (\texttt{ProofNet\_Val}) \\
+GPT-2 (LOO \texttt{ProofNet\_Val}) & $6$ & $0.9122$ & $0.00298$ & $-0.9429$ ($0.01667$) & $0.602$ (\texttt{LeanDojo}) & $1.314$ (\texttt{C4}) \\
+GPT-2 (5 shared non-Lean corpora) & $5$ & $0.8323$ & $0.03075$ & $-0.9000$ ($0.08333$, n.s.) & $0.612$ (\texttt{AF}) & $1.344$ (\texttt{C4}) \\
 \midrule
-Mistral-7B (all plotted; \texttt{LeanDojo} omitted) & $6$ & $0.7513$ & $0.02544$ & $-0.8286$ ($0.04156$) & $0.746$ (\texttt{ProofNet\_Val}) & $4.724$ (\texttt{ProofNet\_Val}) \\
-\textbf{Mistral-7B (LOO \texttt{ProofNet\_Val})} & \textbf{$5$} & \textbf{$0.1868$} & \textbf{$0.46734$ (n.s.)} & \textbf{$-0.7000$ ($0.18812$, n.s.)} & $\mathbf{0.610}$ (\texttt{AF}) & $\mathbf{0.375}$ (\texttt{Docstring}) \\
+Mistral-7B (all plotted; \texttt{LeanDojo} omitted) & $6$ & $0.7513$ & $0.02544$ & $-0.8286$ ($0.05833$, n.s.) & $0.746$ (\texttt{ProofNet\_Val}) & $4.724$ (\texttt{ProofNet\_Val}) \\
+\textbf{Mistral-7B (LOO \texttt{ProofNet\_Val})} & \textbf{$5$} & \textbf{$0.1868$} & \textbf{$0.46734$ (n.s.)} & \textbf{$-0.7000$ ($0.23333$, n.s.)} & $\mathbf{0.610}$ (\texttt{AF}) & $\mathbf{0.375}$ (\texttt{Docstring}) \\
 \bottomrule
 \end{tabular}%
 }

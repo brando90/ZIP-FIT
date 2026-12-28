@@ -17,8 +17,8 @@
 | [reanalysis_stats.json](file:///Users/brandomiranda/ZIP-FIT/experiments/10_dmlr_submission_v2_start_29Nov2026/results/reanalysis_stats.json) | Pixel-centroid ordinary least squares (`OLS`), Spearman, Kendall, Cook's `D`, & `LOO` regressions + HumanEval standard error (`SE`)/`z` table |
 | [fig_length_window_ablation.pdf](file:///Users/brandomiranda/ZIP-FIT/experiments/10_dmlr_submission_v2_start_29Nov2026/plots/fig_length_window_ablation.pdf) | Vector length-sweep (`141 B`–`42.9 KB`) & `32 KB` window boundary plot |
 | [fig_zdict_scaling.pdf](file:///Users/brandomiranda/ZIP-FIT/experiments/10_dmlr_submission_v2_start_29Nov2026/plots/fig_zdict_scaling.pdf) | Vector single-core scaling plot ($O(N \times n)$ Normalized Compression Distance [`NCD`] vs. $O(N)$ `zlib zdict`) |
-| [00_dmlr_zipfit_v2.pdf](file:///Users/brandomiranda/ZIP-FIT/paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf) | Compiled 31-page DMLR v2 / `arXiv` v3 PDF (also archived in `paper_latex/DMLR_2026_ZipFit_v2_source.tar.gz`) |
-| [openreview_checklist_v2.md](file:///Users/brandomiranda/ZIP-FIT/experiments/10_dmlr_submission_v2_start_29Nov2026/openreview_checklist_v2.md) | Complete pre-drafted OpenReview DMLR form fields & human-only (`⚠`) checklist |
+| [00_dmlr_zipfit_v2.pdf](../../paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf) | Compiled 31-page DMLR v2 submission PDF (plus [00_arxiv_zipfit_v3.pdf](../../paper_latex/DMLR_2026_ZipFit_v2/00_arxiv_zipfit_v3.pdf) preprint build without OpenReview/Editor placeholders; source archived in `paper_latex/DMLR_2026_ZipFit_v2_source.tar.gz`) |
+| [openreview_checklist_v2.md](openreview_checklist_v2.md) | Complete pre-drafted OpenReview DMLR form fields & human-only (`⚠`) checklist |
 
 ---
 
@@ -26,14 +26,14 @@
 
 ```bash
 python3 experiments/10_dmlr_submission_v2_start_29Nov2026/run_cpu_mechanics_study.py
-(cd paper_latex/DMLR_2026_ZipFit_v2 && latexmk -pdf -interaction=nonstopmode 00_dmlr_zipfit_v2.tex)
+(cd paper_latex/DMLR_2026_ZipFit_v2 && latexmk -pdf -interaction=nonstopmode 00_dmlr_zipfit_v2.tex && latexmk -pdf -interaction=nonstopmode 00_arxiv_zipfit_v3.tex)
 python3 -m pytest -v
 cmp -s CLAUDE.md AGENTS.md
 ```
 
 ---
 
-## 2-Stage Mid QA Summary (`QA_BASE=a22572ad4691c655b90240b9c778d72b34f9786e`)
+## 2-Stage Mid QA Summary (`QA_BASE=a22572ad4691c655b90240b9c778d72b34f9786e`, Prior to Exps 11–16 Expansion)
 
 - **Stage 1 (`agy --model gemini-4-carbon-high`):** `PASS_WITH_FIXES` — synced Table 3 mixed-pool runtimes & Table 1 5-corpus ordinary least squares (`OLS`) precision to JSON telemetry, wrote full formal Proposition 1 `\begin{proof}` with exact container-header identity $c_{\mathrm{hdr}}$ and boundary slack $\delta$, fixed Figure 4 y-axis caption range, deduplicated `.bbl` entries, expanded first-use acronyms, and matched `01_abstract.tex` verbatim to `openreview_checklist_v2.md`.
-- **Stage 2 (`agy --model gemini-pro-orchestrator`):** `PASS_WITH_FIXES` — fixed Figure 8 off-domain prose x-coordinates (`prose_median_bytes`), moved Figure 9 legend to avoid curve overlap, persisted `fig3_gpt2_loo_proofnet_val` / `fig3_mistral7b_loo_proofnet_val` into `reanalysis_stats.json`, tightened `lz4.frame` framing (`23 B` non-empty) + verified `0` monotonicity violations across all `79,920` Table 3 pairs, removed ungrounded Table 2 GPU counts, cleared `hyperref`/overfull warnings, and rebuilt `00_dmlr_zipfit_v2.pdf` (`26` pp.) + `DMLR_2026_ZipFit_v2_source.tar.gz`.
+- **Stage 2 (`agy --model gemini-pro-orchestrator`):** `PASS_WITH_FIXES` — fixed Figure 8 off-domain prose x-coordinates (`prose_median_bytes`), moved Figure 9 legend to avoid curve overlap, persisted `fig3_gpt2_loo_proofnet_val` / `fig3_mistral7b_loo_proofnet_val` into `reanalysis_stats.json`, tightened `lz4.frame` framing (`23 B` non-empty) + verified `0` monotonicity violations across all `79,920` Table 3 pairs, removed ungrounded Table 2 GPU counts, cleared `hyperref`/overfull warnings, and rebuilt `00_dmlr_zipfit_v2.pdf` (`26` pp. prior to integrating Experiments 11–16 -> `31` pp. today) + `DMLR_2026_ZipFit_v2_source.tar.gz`.

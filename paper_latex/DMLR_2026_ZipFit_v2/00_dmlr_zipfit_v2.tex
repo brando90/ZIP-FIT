@@ -10,7 +10,11 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass[twoside,11pt]{article}
+\ifdefined\zipfitarxivpreprint
+\usepackage[preprint]{dmlr2e}
+\else
 \usepackage{dmlr2e}
+\fi
 
 \usepackage{amsmath,amsfonts,amssymb}
 
@@ -20,8 +24,7 @@
 
 \usepackage{graphicx}
 \usepackage{microtype}
-\usepackage{url}
-\AtBeginDocument{\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\/\do\.}}
+\usepackage{xurl}
 \emergencystretch=1.5em
 \usepackage{booktabs}
 \usepackage{algorithm}
@@ -36,8 +39,25 @@
 \providecommand{\fix}{}
 \providecommand{\new}{}
 
-% Required by dmlr2e.sty — fill in before camera-ready submission
+% Required by dmlr2e.sty — suppressed cleanly in arXiv/SDR preprint mode
+\ifdefined\zipfitarxivpreprint
+\def\openreview{}
+\makeatletter
+\def\@maketitle{\vbox{\hsize\textwidth
+ \linewidth\hsize \vskip \beforetitskip
+ {\begin{center} \Large\bf \@title \par \end{center}} \vskip \aftertitskip
+ {\def\and{\unskip\enspace{\rm and}\enspace}%
+  \def\addr{\small\it}%
+  \def\email{\hfill\small\sc}%
+  \def\name{\normalsize\bf}%
+  \def\AND{\@endauthor\rm\hss \vskip \interauthorskip \@startauthor}
+  \@startauthor \@author \@endauthor}
+  \vskip \aftermaketitskip
+}}
+\makeatother
+\else
 \def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+\fi
 
 % Running headers
 \ShortHeadings{ZIP-FIT: Embedding-Free Data Selection}{Obbad, Miranda, Mlauzi, Schaeffer, Obbad, Bedi \& Koyejo}
@@ -63,7 +83,7 @@
   \texttt{\{eobbad, brando9, iddah, sanmi\}@cs.stanford.edu}
 }
 
-\editor{Handling Editor: TBD}
+\editor{TBD}
 
 \maketitle
 
@@ -88,7 +108,7 @@ code generation, large language models
 % Broader Impact Statement (required for DMLR)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \impact{%
-\texttt{ZIP-FIT} is a lightweight data-selection framework that uses standard lossless compressors to prioritize training sequences resembling a small target validation set. Reducing dependence on GPU-intensive embedding models or gradient stores can lower selection overhead and democratize domain adaptation when specialized target data are scarce. At the same time, target-conditioned compression introduces concrete downstream risks that practitioners must manage carefully. First, conditioning on a small target validation sample can amplify demographic, linguistic, topical, stylistic, or formatting biases already present in those examples. Second, normalized compression distance (NCD) preferentially rewards exact or near-duplicate surface patterns, which increases the risk of concentrating memorized passages, copyrighted snippets, personally identifiable information (PII), or benchmark-overlapping test items when applied to web-scale or scraped repositories. Third, because lossless NCD penalizes documents that differ in byte length from the target examples, na\"ive top-$K$ filtering can pull short off-domain boilerplate unless deduplication, length controls (or target-dictionary scoring), provenance filtering, privacy screening, and target-vs.-test decontamination checks are applied before fine-tuning. Finally, total environmental and computational cost depends on end-to-end selection plus fine-tuning across the full pipeline on common hardware, rather than selection time in isolation. All corpora and evaluation benchmarks used in this work are publicly available; our open-source repository release (\url{https://github.com/stair-lab/ZIP-FIT} and \url{https://github.com/brando90/ZIP-FIT}, version \texttt{1.1.0} candidate; installable directly from Git source while legacy Nov.\ 2024 Python Package Index [\texttt{PyPI}] wheels \texttt{1.0.8}/\texttt{1.0.9} await maintainer synchronization) enforces deterministic \texttt{gzip}/\texttt{LZ4} defaults, empty-string guards, headerless \texttt{lz4\_block}, $O(N)$ \texttt{zdict} scoring, and lazy optional imports to prevent accidental uncompressed scoring.
+\texttt{ZIP-FIT} is a lightweight data-selection framework that uses standard lossless compressors to prioritize training sequences resembling a small target validation set. Reducing dependence on GPU-intensive embedding models or gradient stores can lower selection overhead and democratize domain adaptation when specialized target data are scarce. At the same time, target-conditioned compression introduces concrete downstream risks that practitioners must manage carefully. First, conditioning on a small target validation sample can amplify demographic, linguistic, topical, stylistic, or formatting biases already present in those examples. Second, normalized compression distance (NCD) preferentially rewards exact or near-duplicate surface patterns, which increases the risk of concentrating memorized passages, copyrighted snippets, personally identifiable information (PII), or benchmark-overlapping test items when applied to web-scale or scraped repositories. Third, because lossless NCD penalizes documents that differ in byte length from the target examples, na\"ive top-$K$ filtering can pull short off-domain boilerplate unless deduplication, length controls (or target-dictionary scoring), provenance filtering, privacy screening, and target-vs.-test decontamination checks are applied before fine-tuning. Finally, total environmental and computational cost depends on end-to-end selection plus fine-tuning across the full pipeline on common hardware, rather than selection time in isolation. All corpora and evaluation benchmarks used in this work are publicly available; our open-source repository release (\url{https://github.com/brando90/ZIP-FIT} for the hardened \texttt{1.1.0} release candidate installable directly from Git source, forked from upstream \url{https://github.com/stair-lab/ZIP-FIT} [\texttt{1.0.8}] while legacy Nov.\ 2024 Python Package Index [\texttt{PyPI}] wheels \texttt{1.0.8}/\texttt{1.0.9} await maintainer synchronization) enforces deterministic \texttt{gzip}/\texttt{LZ4} defaults, empty-string guards, headerless \texttt{lz4\_block}, $O(N)$ raw-\texttt{DEFLATE} \texttt{zdict} scoring, and lazy optional imports to prevent accidental uncompressed scoring.
 }
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

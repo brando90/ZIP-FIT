@@ -632,3 +632,78 @@ def test_lazy_import_without_optional_deps():
     ])
     proc = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
+
+
+def test_post_qa_zdict_mode_guards_utf8_line_numbers_and_multiprocess_pools(tmp_path, monkeypatch):
+    import os
+
+    # 1. scoring_mode='zdict' rejects incompatible explicit NCD compression_algorithm values (e.g., 'zstd')
+    for bad_algo in ("zstd", "gzip", "lz4", "lz4_block", "brotli", "lzma"):
+        with pytest.raises(ValueError, match="incompatible with compression_algorithm"):
+            ZIPFIT(None, None, k=1, compression_algorithm=bad_algo, scoring_mode="zdict")
+
+    zf_zd = ZIPFIT(None, None, k=2, scoring_mode="zdict")
+    assert zf_zd.compression_algorithm == "zdict"
+    with pytest.raises(ValueError, match="scoring_mode='ncd'"):
+        zf_zd.precompute_gzip_sizes(["hello"])
+    with pytest.raises(ValueError, match="scoring_mode='ncd'"):
+        zf_zd.similarity(("a", "b", 1, 1, 0))
+
+    # 2. compute_zdict_gain validates targets/max_dict_bytes even on empty candidates, and filters whitespace candidates
+    with pytest.raises(ValueError, match="max_dict_bytes"):
+        compute_zdict_gain([], [PYTHON_SAMPLE_A], max_dict_bytes=40000)
+    with pytest.raises(TypeError, match="target must be a str"):
+        compute_zdict_gain([], [123])  # type: ignore[list-item]
+    assert compute_zdict_gain(["   ", "\n\t"], [PYTHON_SAMPLE_A], filter_empty=True) == [0.0, 0.0]
+
+    # 3. load_jsonl reports physical 1-indexed line numbers on both mid-file JSON errors (.lineno) and invalid UTF-8
+    bad_mid = tmp_path / "bad_mid.jsonl"
+    bad_mid.write_text(
+        json.dumps({"text": "line1"}) + "\n\n\n{broken_line_4\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(json.JSONDecodeError) as exc_info:
+        zf_zd.load_jsonl(bad_mid)
+    assert exc_info.value.lineno == 4
+    assert "Line 4" in str(exc_info.value)
+
+    bad_utf8 = tmp_path / "bad_utf8.jsonl"
+    bad_utf8.write_bytes(
+        (json.dumps({"text": "ok1"}) + "\n" + json.dumps({"text": "ok2"}) + "\n").encode("utf-8")
+        + b"\xff\xfe\xfd\n"
+    )
+    with pytest.raises(UnicodeDecodeError, match="Line 3"):
+        zf_zd.load_jsonl(bad_utf8)
+
+    # 4. Mid-write atomic replacement failure in run() cleans temp file and preserves sentinel output
+    src_f = tmp_path / "src_atomic.jsonl"
+    tgt_f = tmp_path / "tgt_atomic.jsonl"
+    out_f = tmp_path / "out_atomic.jsonl"
+    src_f.write_text(json.dumps({"text": PYTHON_SAMPLE_B}) + "\n", encoding="utf-8")
+    tgt_f.write_text(json.dumps({"text": PYTHON_SAMPLE_A}) + "\n", encoding="utf-8")
+    sentinel = json.dumps({"text": "original_preserved"}) + "\n"
+    out_f.write_text(sentinel, encoding="utf-8")
+
+    def boom_replace(_src, _dst):
+        raise OSError("simulated os.replace failure")
+
+    monkeypatch.setattr(os, "replace", boom_replace)
+    zf_atomic = ZIPFIT(str(src_f), str(tgt_f), k=1, output_file=str(out_f), max_workers=1)
+    with pytest.raises(OSError, match="simulated os.replace failure"):
+        zf_atomic.run()
+    assert out_f.read_text(encoding="utf-8") == sentinel
+    assert [p.name for p in tmp_path.iterdir() if p.name.endswith(".tmp")] == []
+    monkeypatch.undo()
+
+    # 5. Exercise real multiprocessing Pool paths above all 3 thresholds (>=64 precompute, >=128 pairs, >=256 zdict)
+    big_cands = [f"def fn_{i}(x): return x + {i}" for i in range(260)]
+    big_tgts = [PYTHON_SAMPLE_A, PYTHON_SAMPLE_B]  # 260 * 2 = 520 pairs >= 128; 260 >= 64
+    zf_mp_ncd = ZIPFIT(None, None, k=5, compression_algorithm="lz4_block", max_workers=2)
+    zf_sp_ncd = ZIPFIT(None, None, k=5, compression_algorithm="lz4_block", max_workers=1)
+    assert zf_mp_ncd.rank_sequences_by_alignment(big_cands, big_tgts) == zf_sp_ncd.rank_sequences_by_alignment(
+        big_cands, big_tgts
+    )
+
+    mp_zd = compute_zdict_gain(big_cands, big_tgts, max_workers=2)
+    sp_zd = compute_zdict_gain(big_cands, big_tgts, max_workers=1)
+    assert mp_zd == pytest.approx(sp_zd)

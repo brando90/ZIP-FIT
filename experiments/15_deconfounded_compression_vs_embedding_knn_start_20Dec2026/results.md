@@ -9,7 +9,7 @@
   - Two-account round-robin Reviewer-2 post-QA (`stanford-claude` + `vals-codex` `gpt-6.2-astra`) both returned **GO WITH CAVEATS** (`qa/post_qa_stanford_claude.md`, `qa/post_qa_vals_codex.md`).
 
 ## 1. Preregistered Verdicts (PREREG + Amendment A1)
-- **H15a (Deconfounded compression beats random / length-matched random): SUPPORTED FOR ZSTD TARGET DICTIONARY; NOT FOR OLS-RESIDUALIZED GZIP.**
+- **H15a (Deconfounded compression beats random / length-matched random): ORIGINAL CONJUNCTION UNMET (`zstd_dict_lenstrat` vs shorter `LMR` is `+0.66 pp`, `p = 0.362`), TWO INDIVIDUAL AMENDMENT-A1 PRIMARY ZSTD CONTRASTS SUPPORTED; OLS-RESIDUALIZED GZIP NOT SUPPORTED.**
   - **`zstd_dict_lenstrat` vs `random`** (100-bin pool-length-stratified, KS = `0.012`, median 166 vs 167 tok): **`+1.92 pp`** `[+0.96, +3.15]`, **Holm `p < 0.0001`**, `3/3` seeds (`+1.24, +2.49, +2.02`), **W/L/T = 36 / 11 / 139**, `+49.1%` rel (clears both `+1.5 pp` and `+25%` rel bars; judge-free `compile@1` **`+6.27 pp`** `[+4.42, +8.27]`, Holm `p < 0.0001`, W/L/T = `93/23/70`). Survives 100% adversarial unparsed-label imputation (`+1.40 pp`, 95% CI `[+0.41, +2.65]`).
   - **`zstd_dict_gain` vs `length_matched_random`** (median 100 vs 104 tok, KS = `0.0736`): **`+1.85 pp`** `[+0.88, +3.00]`, **Holm `p < 0.0001`**, `3/3` seeds (`+2.42, +1.28, +1.85`), **W/L/T = 39 / 10 / 137**, `+35.9%` rel (judge-free `compile@1` **`+4.65 pp`** `[+3.26, +6.17]`, Holm `p < 0.0001`, W/L/T = `83/33/70`). Survives 100% adversarial unparsed-label imputation (`+1.47 pp`, 95% CI `[+0.53, +2.58]`).
   - **`ncd_ols_resid`** (pool-wide OLS-residualized gzip-6 NCD; heteroscedastic tail shifts top-2M median to 215 tok, 88.5% in deciles 6–10): **`4.42%`** `faithful@1` (`+0.53 pp` vs random, `p = 0.263`; `-0.73 pp` vs LMR; `-2.02 pp` vs raw ZIP-FIT, `p = 0.0004`) — **fails**, showing naive OLS residualization of heteroscedastic gzip NCD hurts performance.
@@ -27,7 +27,7 @@
 | **`zipfit_gzip_l6`** | 40.6 s CPU | 104 | **6.44%** [3.89, 9.42] | 6.52, 6.55, 6.25 | **19.47%** [15.41, 23.88] | 18.64% | 9.86% | 3.62% (63/1,738) |
 | **`zstd_dict_lenstrat`** | ~1.0 s CPU | 166 | **5.81%** [3.46, 8.59] | 5.31, 5.91, 6.22 | **18.93%** [15.00, 23.16] | 18.28% | 6.81% | 4.32% (73/1,690) |
 | **`embedding_knn`** | 155.7 s GPU | 171 | **5.63%** [3.15, 8.58] | 5.41, 5.71, 5.78 | 16.22% [12.44, 20.31] | 15.59% | 5.38% | 3.04% (44/1,448) |
-| `gzip_level0_control` | CPU | 104 | 5.23% [2.92, 7.96] | 5.31, 5.41, 4.97 | 17.24% [13.29, 21.46] | 14.34% | 6.09% | 2.99% (46/1,539) |
+| `gzip_level0_control` | 8.86 s (128 CPU) | 94 | 5.23% [2.92, 7.96] | 5.31, 5.41, 4.97 | 17.24% [13.29, 21.46] | 14.34% | 6.09% | 2.99% (46/1,539) |
 | `length_matched_random` | CPU | 104 | 5.15% [2.91, 7.78] | 4.94, 5.71, 4.81 | 16.52% [12.89, 20.47] | 15.23% | 7.17% | 2.31% (34/1,475) |
 | `ncd_top_lenstrat` | 40.6 s CPU | 166 | 5.13% [2.82, 7.91] | 4.91, 5.07, 5.41 | 18.25% [14.44, 22.40] | 15.41% | 6.09% | 3.25% (53/1,629) |
 | `ncd_ols_resid` | 40.6 s CPU | 215 | 4.42% [2.33, 6.96] | 4.77, 4.10, 4.40 | 16.62% [13.00, 20.50] | 14.34% | 5.38% | 3.37% (50/1,484) |

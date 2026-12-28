@@ -77,6 +77,12 @@ def main() -> None:
         "lz4_block": exp10.ncd_mean_scores(mixed_cands, pn_valid, exp10.comp_lz4(0, block=True)),
         "zdict": exp10.zdict_gain_scores(mixed_cands, pn_valid, level=1, max_dict_bytes=32768),
     }
+    ref_matched_map = {
+        "gzip": exp10.ncd_mean_scores(matched_cands, pn_valid, exp10.comp_gzip(1, raw=False)),
+        "lz4": exp10.ncd_mean_scores(matched_cands, pn_valid, exp10.comp_lz4(0, block=False)),
+        "lz4_block": exp10.ncd_mean_scores(matched_cands, pn_valid, exp10.comp_lz4(0, block=True)),
+        "zdict": exp10.zdict_gain_scores(matched_cands, pn_valid, level=1, max_dict_bytes=32768),
+    }
 
     parity_results: Dict[str, Dict[str, float]] = {}
     for mode_key in ("gzip", "lz4", "lz4_block", "zdict"):
@@ -111,11 +117,16 @@ def main() -> None:
             pkg_matched[idx] = sc
 
         max_abs_diff = float(np.max(np.abs(pkg_scores - ref_map[mode_key])))
-        assert max_abs_diff < 1e-12, f"Parity mismatch for {mode_key}: {max_abs_diff}"
+        max_abs_diff_matched = float(np.max(np.abs(pkg_matched - ref_matched_map[mode_key])))
+        assert max_abs_diff < 1e-12, f"Mixed parity mismatch for {mode_key}: {max_abs_diff}"
+        assert max_abs_diff_matched < 1e-12, f"Matched parity mismatch for {mode_key}: {max_abs_diff_matched}"
 
         order = np.argsort(-pkg_scores, kind="mergesort")
         parity_results[mode_key] = {
+            "n_matched_items": len(matched_cands),
+            "n_mixed_items": len(mixed_cands),
             "max_abs_diff_vs_exp10_ref": max_abs_diff,
+            "max_abs_diff_matched_vs_exp10_ref": max_abs_diff_matched,
             "matched_auroc": float(roc_auc_score(matched_labels, pkg_matched)),
             "mixed_auroc": float(roc_auc_score(mixed_labels, pkg_scores)),
             "mixed_precision_at_30": float(mixed_labels[order[:30]].mean()),
