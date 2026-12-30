@@ -278,7 +278,9 @@ def main() -> None:
 
     from common import load_jsonl, statement_doc, strip_header
     import select_and_diagnose as s11
-    from zip_fit import compute_zdict_gain, compute_zipfit_alignment
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from select17_and_partC import compute_lz4_block_ncd_parallel
+    from zip_fit import compute_zdict_gain
 
     t0 = time.perf_counter()
     print("[Part C2] Auditing intra-selection diversity, redundancy & 185-target coverage on 114,656-doc Lean 4 pool...", flush=True)
@@ -301,12 +303,7 @@ def main() -> None:
         dtype=np.float64,
     )
     lean_sels["zlib_zdict_32k"] = s11.fill_budget(np.argsort(-zlib_lean, kind="stable"), lean_ntok, 2_000_000)[0]
-    lz4b_lean = np.asarray(
-        compute_zipfit_alignment(
-            lean_pool, lean_targets, compression_algorithm="lz4_block", compress_level=0, max_workers=32, filter_empty=False
-        ),
-        dtype=np.float64,
-    )
+    lz4b_lean, _ = compute_lz4_block_ncd_parallel(lean_pool, lean_targets, workers=32)
     lean_sels["lz4_block_ncd"] = s11.fill_budget(np.argsort(-lz4b_lean, kind="stable"), lean_ntok, 2_000_000)[0]
 
     lean_audit = audit_selections(lean_pool, lean_targets, lean_sels)
