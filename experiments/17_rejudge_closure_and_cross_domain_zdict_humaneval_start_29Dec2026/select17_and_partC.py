@@ -441,8 +441,8 @@ def prepare_partA_rejudge_inputs(exp13_out: str, exp15_out: str, partA_dir: str)
     ]:
         for g in sorted(glob.glob(f"{base_dir}/runs/*/generations.json")):
             obj = json.load(open(g, encoding="utf-8"))
-            m = obj["meta"]["method"]
-            sd = int(obj["meta"]["seed"])
+            m = obj["method"]
+            sd = int(obj["seed"])
             if m not in allowed:
                 continue
             per_p = {}
