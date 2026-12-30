@@ -17,7 +17,7 @@ Also read `~/agent-sync/PRIORITIES.md`, `~/agent-sync/coding/STATE.md`, and the 
 
 ## Core House Rules
 
-1. **Fork sync & no branches on research repos (`fork-sync`, Trigger Rules 39 & 88):** Confirm `origin` points to `brando90/ZIP-FIT` and `upstream` (`stair-lab/ZIP-FIT`) has `pushurl = no_push`. Never push to `upstream` and do NOT publish to PyPI without Elyas Obbad / Brando Miranda sign-off. Work straight on `main` (after `git fetch origin && git fetch upstream`). Put new experiments in `experiments/NN_<descriptive_setup>_start_<DDMonYYYY>/` (next free two-digit number: `17_`). Keep Brando's fork section at the top of `README.md`, followed by `---` and `# Original README (upstream, unchanged below)` with `upstream/main:README.md` byte-identical underneath.
+1. **Fork sync & no branches on research repos (`fork-sync`, Trigger Rules 39 & 88):** Confirm `origin` points to `brando90/ZIP-FIT` and `upstream` (`stair-lab/ZIP-FIT`) has `pushurl = no_push`. Never push to `upstream` and do NOT publish to PyPI without Elyas Obbad / Brando Miranda sign-off. Work straight on `main` (after `git fetch origin && git fetch upstream`). Put new experiments in `experiments/NN_<descriptive_setup>_start_<DDMonYYYY>/` (next free two-digit number: `18_`). Keep Brando's fork section at the top of `README.md`, followed by `---` and `# Original README (upstream, unchanged below)` with `upstream/main:README.md` byte-identical underneath.
 2. **Verification & opt-in QA (Hard Rule 3):** Run deterministic checks (`python3 -m pytest -v`, `python3 example2.py`, `python3 experiments/16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026/verify_numbers.py`, `cmp -s CLAUDE.md AGENTS.md`, `git diff --check`, secret scan) on every change before pushing. Model-reviewer QA (`light QA`, `mid QA` / `qa`, `mega QA`) runs **only** when Brando explicitly asks for it.
 3. **No secrets in Git (Hard Rule 1):** Load tokens (`HF_TOKEN`, `~/keys/master_hf_token.txt`, etc.) at runtime only; never commit API keys or HuggingFace tokens. Inspect staged diffs before committing and stage explicit file paths only.
 4. **Preserve frozen paper/submission packages:** Do not alter `paper_latex/DMLR_2026_ZipFit/`, `paper_latex/TMLR_2026_ZipFit/`, `experiments/01_dmlr_submission/`, or `experiments/03_tmlr_submission/` unless explicitly instructed. Active manuscript edits go to `paper_latex/DMLR_2026_ZipFit_v2/` and `paper_latex/mega_tech_report/`.
@@ -65,6 +65,7 @@ ZIP-FIT/
 │   ├── 14_humaneval_target_eval_leakage_audit_start_13Dec2026/    # 48,600-doc HumanEval target-vs.-eval leakage audit
 │   ├── 15_deconfounded_compression_vs_embedding_knn_start_20Dec2026/ # Qwen2.5-7B Zstd target dict vs OLS-NCD vs 110M BGE-kNN
 │   ├── 16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026/ # zip_fit v1.1.0 parity/memory + Exp 13/15 adversarial/TOST closure
+│   ├── 17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/ # Subpool/saturation + 6hRP W2 diversity/coverage + TMLR v2 anon + queued rejudge/HumanEval
 │   ├── AF/                         # Legacy Autoformalization (AF) scripts
 │   ├── rebuttals/zipfit/           # Legacy rebuttal fine-tuning & eval script
 │   └── playground/                 # Exploratory scripts

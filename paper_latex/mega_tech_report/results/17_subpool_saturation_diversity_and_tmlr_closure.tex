@@ -1,0 +1,35 @@
+%% title: Subpool Covariate Variance Decomposition, Bimodal Python Short-Subpool Saturation Law, Intra-Selection Diversity \& 185-Target Coverage Audit (Reviewer 6hRP W2), \texttt{MANIFEST.in} Tarball Closure, and Zero-Leak TMLR \#10742 Anonymized Build (12-29-2026)
+%% result-date: 12-29-2026
+%% result-time: 20:05
+%% experiment: 17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026
+%% headline: Refuted Lean 4 subpool confounding ($R^2=2.28\%$, $\Delta R^2=+0.00008$ beyond length; exact 20-bin \texttt{zstd\_dict\_lmr} $\mathrm{KS}=0.0078$--$0.0081$, Jaccard 0.8236 with LMR), proved bimodal Python Alpaca saturation (80.3\%--91.1\% exhaustion vs.\ 9.91\% \texttt{zstd\_dict\_lenstrat}), closed Reviewer 6hRP W2 (95.7\% Distinct-5 retention, $2.5\times$ lower near-duplicates than BGE-kNN, \#1 target-coverage entropy 84.30/185 effective targets), verified 30/30 sdist+wheel clean-venv tests, and compiled 0-leak \texttt{00\_tmlr\_zipfit\_v2\_anon.pdf}.
+
+\subsection*{Bottom line}
+Pre-registered under ICML~2027 Scientific Rigor~12 (\nolinkurl{PREREG.md} frozen at \texttt{e631239} prior to execution), Experiment~17 completed two deterministic SNAP \texttt{skampere3} CPU audits across the $114{,}656$-document Lean~4 ProofNet\# pool ($185$ validation targets) and the $47{,}072$-document $13$-gram-decontaminated Python pool ($82$ HumanEval-A targets) while queueing polite zero-footprint GPU watchers on \texttt{skampere3} and \texttt{mercury2} ($44/44$ open SNAP GPUs currently occupied). First, on Lean~4, a dedicated $20$-bin random control matched directly to \nolinkurl{zstd_dict_gain} (\nolinkurl{zstd_dict_lmr}) cuts Kolmogorov--Smirnov ($\mathrm{KS}$) distance $9.2\times$ ($0.0736 \to 0.0078$--$0.0081$, median $100.0$ tokens), overlaps Experiment~15's \nolinkurl{length_matched_random_seed42} at Jaccard $0.8236$ (\nolinkurl{Lean-Workbook} share $19.91\%$ vs.\ $19.58\%$, vs.\ $22.13\%$ for \nolinkurl{zstd_dict_gain}; Jaccard $0.2738$--$0.2778$ with \nolinkurl{zstd_dict_gain}), and binary subpool identity (\nolinkurl{Lean-Workbook} vs.\ \texttt{Herald}) explains only $R^2 = 2.28\%$ of \nolinkurl{zstd_dict_gain} variance, adding $\Delta R^2 = +0.00008$ ($0.52482 \to 0.52490$) beyond polynomial token length. Second, on bimodal Python, the entire decontaminated Alpaca subpool contains only $17{,}361$ documents ($2.47\text{M}$ tokens), so every unstratified $2\text{M}$-token short-document selector nearly exhausts Alpaca ($91.14\%$ \nolinkurl{zipfit_gzip_l6}, $83.88\%$ \nolinkurl{zstd_dict_gain} [Jaccard $0.8520$ with \texttt{gzip-6}], $80.27\%$ \texttt{zlib zdict}, $70.84\%$ \nolinkurl{lz4_block}), whereas $100$-bin \nolinkurl{zstd_dict_lenstrat} ($\mathrm{KS}=0.0098$ vs.\ \texttt{random}) consumes only $9.91\%$ (Jaccard $0.0414$ with \texttt{random}). Third, directly answering TMLR~\#10742 Reviewer~\texttt{6hRP} Weakness~W2, \nolinkurl{zstd_dict_gain} retains $95.7\%$ of \nolinkurl{zstd_dict_lmr}'s shuffled $200\text{k}$-lexical-token \texttt{Distinct-5} ($0.5391$ vs.\ $0.5631$, vs.\ $0.4233$ for $110\text{M}$-param \nolinkurl{embedding_knn} and $0.3341$ for \nolinkurl{ncd_ols_resid}), exhibits $2.5\times$ lower near-duplicate $5$-gram concentration than \nolinkurl{embedding_knn} ($2.08\%$ vs.\ $5.25\%$ at Jaccard $\ge 0.50$), and leads all arms in mean ($0.1685$) and worst-decile $10\text{th}$-percentile ($0.1157$) per-target $3$-gram coverage, while \nolinkurl{zstd_dict_lenstrat} achieves the $\#1$ highest target-assignment Shannon entropy ($84.30$ effective targets $\exp(H)$ out of $185$, normalized entropy $0.8495$, $4.99\%$ max single-target share vs.\ $71.28$ \texttt{random}, $53.30$ \nolinkurl{embedding_knn}, and $25.70$ [$24.93\%$ max share] mode-collapsed \nolinkurl{ncd_ols_resid}). Finally, we added \texttt{MANIFEST.in} ($30/30$ \texttt{pytest} pass inside unpacked \texttt{zip\_fit-1.1.0.tar.gz} against installed wheel) and compiled zero-leak double-blind \nolinkurl{00_tmlr_zipfit_v2_anon.pdf} alongside \texttt{[TBD]}-free TMLR~\#10742 point-by-point responses.
+
+\subsection*{Results}
+\FitWidth{\begin{tabular}{@{}l r r r r r@{}}
+\toprule
+Lean~4 $2\text{M}$-Token Selection ($114{,}656$ Pool, $185$ Targets) & \texttt{Distinct-5} ($200\text{k}$) & Shuffled \texttt{gzip-6} Ratio & Near-Dup $\ge 0.50$ & Mean Target $\mathrm{Jac}_3$ (P10) & Effective Targets $\exp(H)$ \\ \midrule
+\texttt{zstd\_dict\_gain} ($7.00\%$ \texttt{faithful@1}, $\#1$) & $0.5391$ & $0.2694$ & $2.08\%$ & $\mathbf{0.1685}$ ($\mathbf{0.1157}$) & $54.12$ ($171/185$) \\
+\texttt{zstd\_dict\_lenstrat} ($5.81\%$ \texttt{faithful@1}) & $0.5351$ & $0.2689$ & $2.17\%$ & $0.1647$ ($0.1113$) & $\mathbf{84.30}$ ($173/185$) \\
+\texttt{zstd\_dict\_lmr\_seed42} ($\mathrm{KS}=0.0081$ vs.\ \texttt{zstd}) & $0.5631$ & $0.2834$ & $1.33\%$ & $0.1612$ ($0.1083$) & $42.66$ ($166/185$) \\
+\texttt{zipfit\_gzip\_l6} ($6.44\%$ \texttt{faithful@1}) & $0.4763$ & $0.2585$ & $2.50\%$ & $0.1658$ ($0.1146$) & $47.98$ ($145/185$) \\
+\texttt{zlib\_zdict\_32k} (\texttt{zip\_fit} v1.1.0, $1.10\,\text{s}$ multi-CPU [$5.77\,\text{s}$ 1-CPU]) & $0.4924$ & $0.2642$ & $2.75\%$ & $0.1650$ ($0.1117$) & $42.88$ ($151/185$) \\
+\texttt{lz4\_block\_ncd} (\texttt{zip\_fit} v1.1.0, $1.10\,\text{s}$ 32-CPU) & $0.4662$ & $0.2572$ & $3.50\%$ & $0.1661$ ($0.1146$) & $46.27$ ($152/185$) \\
+\texttt{embedding\_knn} (\texttt{bge-base-en-v1.5}, $5.63\%$) & $0.4233$ & $0.2690$ & $5.25\%$ & $0.1541$ ($0.1028$) & $53.30$ ($165/185$) \\
+\texttt{ncd\_top\_lenstrat} ($5.13\%$ \texttt{faithful@1}) & $0.3599$ & $0.2404$ & $4.42\%$ & $0.1536$ ($0.1051$) & $38.61$ ($131/185$) \\
+\texttt{ncd\_ols\_resid} ($4.42\%$ \texttt{faithful@1}) & $0.3341$ & $0.2355$ & $5.25\%$ & $0.1379$ ($0.0884$) & $25.70$ ($119/185$) \\
+\texttt{random\_seed42} ($3.90\%$ \texttt{faithful@1}) & $0.5835$ & $0.2980$ & $0.67\%$ & $0.1442$ ($0.1041$) & $71.28$ ($174/185$) \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+\begin{itemize}
+  \item All $44/44$ open SNAP GPUs (\texttt{skampere1--3}, \texttt{mercury1--2}) were actively occupied on 12-29-2026; Part~A ($554$-item \texttt{Qwen3.6-27B} \texttt{max\_tokens=2048} versioned re-judge) and Part~B ($24$-cell \texttt{Qwen2.5-1.5B} disjoint $82/82$ HumanEval-B dictionary stress-test) are queued in polite zero-GPU \texttt{tmux} watchers (\texttt{zipfit17\_partA\_sk3\_watch}, \texttt{zipfit17\_partB}) with built-in aggregation, scratch cleanup, and \texttt{[RUN DONE]} email notification.
+\end{itemize}
+
+\subsection*{Appendix: methods, harness and model}
+\begin{itemize}
+  \item SNAP \texttt{skampere3} CPU ($87\,\text{s}$ Part~C1 + $241.25\,\text{s}$ Part~C2, $0$ GPUs, $\$0.00$ spend) + local clean-venv \texttt{sdist}/\texttt{wheel} verification ($30/30$ \texttt{pytest} passed) + \texttt{agy gemini-4-carbon-high} Light QA (\texttt{1 model, 1 stage}); \url{https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results.md} and Companion Google Doc \url{https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit}.
+\end{itemize}

@@ -299,7 +299,8 @@ def run_partC_lean4(exp13_out: str, exp15_out: str, workers: int) -> dict:
         "subpool_tokens": {s: int(ntok[srcs == s].sum()) for s in unique_srcs},
         "subpool_median_ntok": {s: float(np.median(ntok[srcs == s])) for s in unique_srcs},
         "timings": {
-            "zlib_zdict_32k_single_thread_s": zlib_wall,
+            "zlib_zdict_32k_multiworker_pool_s": zlib_wall,
+            "zlib_zdict_32k_workers": os.cpu_count() or 1,
             "lz4_block_ncd_parallel": lz4b_meta,
         },
         "exact_zstd_dict_lmr_audit": {
@@ -547,7 +548,7 @@ def prepare_partB_python_selections(partB_dir: str, tokenizer_path: str, workers
         ("zipfit_gzip_l6", sel_gzip6, tot_gzip6, sc_gzip6, {"wall_s": gzip6_wall, "workers": workers}),
         ("zstd_dict_gain", sel_zstd, tot_zstd, sc_zstd, zstd_meta),
         ("zstd_dict_lenstrat", sel_zstd_ls, tot_zstd_ls, sc_zstd, {"wall_s": zstd_meta["wall_s"], "n_bins": 100}),
-        ("zlib_zdict_32k", sel_zlib, tot_zlib, sc_zlib, {"wall_s": zlib_wall, "workers": 1, "dict_bytes": 32768}),
+        ("zlib_zdict_32k", sel_zlib, tot_zlib, sc_zlib, {"wall_s": zlib_wall, "workers": os.cpu_count() or 1, "dict_bytes": 32768}),
         ("lz4_block_ncd", sel_lz4b, tot_lz4b, sc_lz4b, lz4b_meta),
     ]
 

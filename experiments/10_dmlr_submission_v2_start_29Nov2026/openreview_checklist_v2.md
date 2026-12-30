@@ -1,17 +1,18 @@
 # OpenReview Form Answers — `ZIP-FIT` DMLR v2 (`experiments/10_dmlr_submission_v2_start_29Nov2026`)
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/10_dmlr_submission_v2_start_29Nov2026/openreview_checklist_v2.md>
-**As of:** 12-28-2026 (`DMLR_2026_ZipFit_v2`, updated with `Exps 11–16` deconfounded downstream validation, claim-scope fixes, and `zip-fit` v1.1.0 provenance note)
+**As of:** 12-29-2026 (`DMLR_2026_ZipFit_v2`, updated with `Exps 11–17` deconfounded downstream validation, subpool/saturation & diversity/185-target coverage closure, `MANIFEST.in` sdist/wheel verification, and synchronized zero-leak `00_tmlr_zipfit_v2_anon.pdf` option)
 **Target Venue:** Journal of Data-centric Machine Learning Research (DMLR) — <https://openreview.net/group?id=DMLR>
 
-**TLDR:** Complete OpenReview DMLR form answers for **ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment** (`00_dmlr_zipfit_v2.pdf`, `31` pp., `0` errors / `0` undefined references / `0` overfull boxes), including exact `01_abstract.tex` copy, all 7 Stanford authors, Data-centric scope statement, full prior-publication + concluded Transactions on Machine Learning Research (TMLR) `#10742` / International Conference on Learning Representations (ICLR) rejection disclosures, qualified GitHub v1.1.0 code availability (flagging stale Nov. 2024 Python Package Index [`PyPI`] `1.0.8`/`1.0.9` wheels pending maintainer upload), and the 7 human-only gates (`⚠`: login if needed, historical HuggingFace token revocation, 7-author consent, named discussion-window owner, Funding, Competing interests / 3-year conflicts, and final Submit click).
+**TLDR:** Complete OpenReview DMLR form answers for **ZIP-FIT: Embedding-Free Data Selection via Compression-Based Alignment** (`00_dmlr_zipfit_v2.pdf`, `33` pp., `0` errors / `0` undefined references / `0` overfull boxes), including exact `01_abstract.tex` copy, all 7 Stanford authors, Data-centric scope statement, full prior-publication + concluded Transactions on Machine Learning Research (TMLR) `#10742` / International Conference on Learning Representations (ICLR) rejection disclosures, qualified GitHub v1.1.0 code availability (flagging stale Nov. 2024 Python Package Index [`PyPI`] `1.0.8`/`1.0.9` wheels pending maintainer upload), and the 7 human-only gates (`⚠`: login if needed, historical HuggingFace token revocation, 7-author consent, named discussion-window owner, Funding, Competing interests / 3-year conflicts, and final Submit click).
 
 ---
 
 ## Pre-Flight Files to Upload
-- **DMLR Submission PDF:** [`paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf) (`31` pages, single-blind with all 7 Stanford authors on page 1)
-- **`arXiv` v3 / SDR Preprint PDF (suppresses OpenReview `id=XXXX` & `Editor: TBD` headers):** [`paper_latex/DMLR_2026_ZipFit_v2/00_arxiv_zipfit_v3.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_arxiv_zipfit_v3.pdf) (`31` pages)
-- **Clean Source Archive (if requested):** `paper_latex/DMLR_2026_ZipFit_v2_source.tar.gz`
+- **DMLR Submission PDF:** [`paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_dmlr_zipfit_v2.pdf) (`33` pages, single-blind with all 7 Stanford authors on page 1)
+- **`arXiv` v3 / SDR Preprint PDF (suppresses OpenReview `id=XXXX` & `Editor: TBD` headers):** [`paper_latex/DMLR_2026_ZipFit_v2/00_arxiv_zipfit_v3.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_arxiv_zipfit_v3.pdf) (`33` pages)
+- **Alternative TMLR `#10742` (`R6xyADAmh5`) Double-Blind Anonymized Major Revision PDF (`26` pages; pick ONE journal — never dual-submit):** [`paper_latex/DMLR_2026_ZipFit_v2/00_tmlr_zipfit_v2_anon.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_tmlr_zipfit_v2_anon.pdf) + `[TBD]`-free response [`experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/tmlr_10742_major_revision_response_v2.md`](../17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/tmlr_10742_major_revision_response_v2.md) *(Double-blind upload safeguard: for `TMLR #10742`, upload strictly `00_tmlr_zipfit_v2_anon.pdf` [and `paper_latex/TMLR_2026_ZipFit_v2_anon_source.tar.gz` if LaTeX source is requested] — NEVER upload `DMLR_2026_ZipFit_v2_source.tar.gz`, which includes single-blind `00_dmlr_zipfit_v2.tex`.)*
+- **Clean DMLR / `arXiv` Source Archive (single-blind / preprint ONLY — do NOT upload to double-blind TMLR):** `paper_latex/DMLR_2026_ZipFit_v2_source.tar.gz`
 
 ---
 

@@ -10,6 +10,7 @@
 6 & 12-21-2026 & 13 & Strict preregistered gate INVALID (3.56\% > 2.0\% unparsed judge items; +1.29 pp < 1.5 pp margin); descriptively on 7B Lean 4 ProofNet\# (n=186), ~half of ZIP-FIT's +2.54 pp gain over random tracks length and ~half (+1.29 pp vs LMR; compile@1 +2.95 pp) is beyond-length; within-length top vs bottom NCD is +3.84 pp. \\
 7 & 12-21-2026 & 15 & Two Amendment-A1 Zstd dictionary primary contrasts pass (\texttt{zstd\_dict\_gain} 7.00\% faithful@1, 0.995 s 1-CPU, \#1/11, +1.85 pp vs LMR, Holm p=0.00032; \texttt{zstd\_dict\_lenstrat} +1.92 pp vs random, Holm p=0.00020; strict H15a conjunction unmet at +0.66 pp vs LMR); 110M BGE-kNN (5.63\%, 147.2 s GPU) trails on compile@1 (-3.25 pp vs gzip-6, Holm p=0.00064). \\
 8 & 12-28-2026 & 16 & Verified 0.0 parity across gzip/lz4/\texttt{lz4\_block}/zdict (n=372 matched, n=276 mixed), 28.19x lower Python heap (2,000x185), 5.77 s single-thread stdlib zdict on 114,656 BPE-tokenized Lean docs, and survival of primary Zstd gains under key-consistent (Holm\_5 p<=0.0082) and outer (p<=0.0101) adversarial unparsed-judge bounds. \\
+9 & 12-29-2026 & 17 & Refuted Lean 4 subpool confounding ($R^2=2.28\%$, $\Delta R^2=+0.00008$ beyond length; exact 20-bin \texttt{zstd\_dict\_lmr} $\mathrm{KS}=0.0078$--$0.0081$, Jaccard 0.8236 with LMR), proved bimodal Python Alpaca saturation (80.3\%--91.1\% exhaustion vs.\ 9.91\% \texttt{zstd\_dict\_lenstrat}), closed Reviewer 6hRP W2 (95.7\% Distinct-5 retention, $2.5\times$ lower near-duplicates than BGE-kNN, \#1 target-coverage entropy 84.30/185 effective targets), verified 30/30 sdist+wheel clean-venv tests, and compiled 0-leak \texttt{00\_tmlr\_zipfit\_v2\_anon.pdf}. \\
 \bottomrule
 \end{longtable}
 
@@ -52,3 +53,8 @@
 \section{\texttt{zip\_fit} v1.1.0 Package Parity, 28.2x Heap Reduction, Stdlib 32 KiB zdict 114k-Doc Benchmark, and Exp 13/15 Adversarial Truncation \& TOST Closure (12-28-2026)}
 \ResultMeta{8}{16}{12-28-2026 16:35}{16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026}
 \input{results/16_package_v110_parity_and_exp15_closure}
+
+\clearpage
+\section{Subpool Covariate Variance Decomposition, Bimodal Python Short-Subpool Saturation Law, Intra-Selection Diversity \& 185-Target Coverage Audit (Reviewer 6hRP W2), \texttt{MANIFEST.in} Tarball Closure, and Zero-Leak TMLR \#10742 Anonymized Build (12-29-2026)}
+\ResultMeta{9}{17}{12-29-2026 20:05}{17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026}
+\input{results/17_subpool_saturation_diversity_and_tmlr_closure}

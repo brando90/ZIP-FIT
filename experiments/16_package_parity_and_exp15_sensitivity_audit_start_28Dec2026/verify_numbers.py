@@ -297,6 +297,86 @@ def main() -> None:
     assert below == upstream_readme, "README content below upstream marker differs from upstream/main:README.md!"
     checks += 2
 
+    # 9. Verify Exp 17 Part C1 (subpool/saturation), Part C2 (diversity/185-target coverage), MANIFEST.in, & TMLR anon PDF
+    c1 = json.loads(
+        (
+            ROOT
+            / "experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results/partC_lean4_and_python_selection_audit.json"
+        ).read_text(encoding="utf-8")
+    )
+    lean_c1 = c1["partC_lean4_subpool_and_exact_lmr_audit"]
+    assert lean_c1["pool_docs"] == 114656
+    assert lean_c1["subpool_counts"]["herald"] == 101323
+    assert lean_c1["subpool_counts"]["lean_workbook"] == 13333
+    lmr17 = lean_c1["exact_zstd_dict_lmr_audit"]["exact_20bin_zstd_dict_lmr"]["seed42"]
+    assert_close("Exp 17 zstd_dict_lmr KS s42", lmr17["ks_vs_zstd_dict_gain"], 0.00811, 1e-4)
+    assert_close("Exp 17 zstd_dict_lmr Jaccard vs gzip_lmr", lmr17["jaccard_vs_gzip_lmr_seed42"], 0.82363, 1e-4)
+    vd_zstd = lean_c1["subpool_and_length_variance_decomposition"]["zstd_dict_gain"]
+    assert_close("Exp 17 zstd subpool-only R2", vd_zstd["r2_subpool_only"], 0.02280, 1e-4)
+    assert_close(
+        "Exp 17 zstd delta R2 subpool beyond length",
+        vd_zstd["r2_subpool_plus_length"] - vd_zstd["r2_length_poly_only"],
+        0.00008,
+        5e-5,
+    )
+    py_c1 = c1["partB_python_humaneval_selection_audit"]
+    assert py_c1["pool_stats"]["kept"] == 47072
+    assert py_c1["subpool_capacity"]["python_code_instructions_18k_alpaca"]["total_docs"] == 17361
+    assert_close("Exp 17 Python gzip-6 Alpaca exhaustion", py_c1["selections"]["zipfit_gzip_l6"]["alpaca_pool_doc_exhaustion"], 0.91141, 1e-4)
+    assert_close("Exp 17 Python zstd Alpaca exhaustion", py_c1["selections"]["zstd_dict_gain"]["alpaca_pool_doc_exhaustion"], 0.83883, 1e-4)
+    assert_close("Exp 17 Python zstd_lenstrat Alpaca exhaustion", py_c1["selections"]["zstd_dict_lenstrat"]["alpaca_pool_doc_exhaustion"], 0.09907, 1e-4)
+
+    c2 = json.loads(
+        (
+            ROOT
+            / "experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results/partC2_diversity_and_redundancy_audit.json"
+        ).read_text(encoding="utf-8")
+    )
+    ldiv = c2["lean4_114k_selections_diversity"]
+    assert_close("Exp 17 C2 zstd Distinct-5", ldiv["zstd_dict_gain"]["distinct_5_at_200k"], 0.53909, 1e-4)
+    assert_close("Exp 17 C2 zstd near-dup >=0.50", ldiv["zstd_dict_gain"]["near_dup_frac_jaccard_ge_0p50"], 0.02083, 1e-4)
+    assert_close("Exp 17 C2 bge near-dup >=0.50", ldiv["embedding_knn"]["near_dup_frac_jaccard_ge_0p50"], 0.05250, 1e-4)
+    assert_close("Exp 17 C2 zstd_lenstrat expH", ldiv["zstd_dict_lenstrat"]["effective_targets_covered_expH"], 84.30, 0.05)
+    assert_close("Exp 17 C2 ols_resid expH", ldiv["ncd_ols_resid"]["effective_targets_covered_expH"], 25.70, 0.05)
+    assert (ROOT / "MANIFEST.in").is_file(), "Missing MANIFEST.in for sdist example2.py inclusion"
+    assert "example2.py" in (ROOT / "MANIFEST.in").read_text(encoding="utf-8")
+    assert (ROOT / "paper_latex/DMLR_2026_ZipFit_v2/00_tmlr_zipfit_v2_anon.pdf").is_file()
+    tmlr_resp = (
+        ROOT
+        / "experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/tmlr_10742_major_revision_response_v2.md"
+    ).read_text(encoding="utf-8")
+    assert "[TBD —" not in tmlr_resp, "Unresolved [TBD — placeholder found in tmlr_10742_major_revision_response_v2.md!"
+
+    # Post-Light-QA regression guards (Major-1 & Minor-1..4)
+    assert "establishes four results:" not in sec7_tex
+    assert "establish five results:" in sec7_tex
+    exp17_res_md = (
+        ROOT / "experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results.md"
+    ).read_text(encoding="utf-8")
+    exp17_mega_tex = (
+        ROOT / "paper_latex/mega_tech_report/results/17_subpool_saturation_diversity_and_tmlr_closure.tex"
+    ).read_text(encoding="utf-8")
+    for bad_str in ("1.10 s` 1-CPU", "18.25 s` 1-CPU", "1.10\\,\\text{s}$ 1-CPU"):
+        assert bad_str not in exp17_res_md and bad_str not in exp17_mega_tex, f"Stale 1-CPU label: {bad_str}"
+    assert "77.37%" in exp17_res_md and "13,433" in exp17_res_md
+
+    import tarfile, re as _re
+    v2_dir = ROOT / "paper_latex/DMLR_2026_ZipFit_v2"
+    for tex_p in sorted(v2_dir.glob("*.tex")):
+        if tex_p.name in ("00_dmlr_zipfit_v2.tex", "00_arxiv_zipfit_v3.tex"):
+            continue
+        content = tex_p.read_text(encoding="utf-8")
+        for leak_pat in (r"Elyas\s+Obbad", r"Iddah\s+Mlauzi", r"brando90", r"stair-lab", r"Stanford\s+University"):
+            assert not _re.search(leak_pat, content, flags=_re.I), f"Leak {leak_pat} in {tex_p.name}"
+    anon_tar = ROOT / "paper_latex/TMLR_2026_ZipFit_v2_anon_source.tar.gz"
+    if anon_tar.is_file():
+        with tarfile.open(anon_tar, "r:gz") as tf:
+            names = tf.getnames()
+            assert any(n.endswith("00_tmlr_zipfit_v2_anon.tex") for n in names)
+            for forbidden in ("00_dmlr_zipfit_v2.tex", "00_dmlr_zipfit_v2.bbl", "00_arxiv_zipfit_v3.tex", "dmlr2e.sty"):
+                assert not any(n.endswith(forbidden) for n in names), f"Single-blind file in anon tarball: {forbidden}"
+    checks += 27
+
     print(f"VERIFY_NUMBERS_PASS: {checks}/{checks} deterministic checks passed.")
 
 

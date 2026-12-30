@@ -1,0 +1,14 @@
+# Post-Light-QA Reconciliation Ledger (`1 model, 1 stage` — `agy` `gemini-4-carbon-high`, 12-29-2026)
+
+**Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/qa/POST_QA_RECONCILIATION_12-29-2026.md>
+**Raw Read-Only Reviewer Receipt:** [`qa_agy_light_12-29-2026.md`](qa_agy_light_12-29-2026.md)
+
+All `1` Major and `4` Minor findings from `agy` (`gemini-4-carbon-high`, `1 model, 1 stage`, `0` Critical) were verified against primary artifacts, fixed in full, and locked into deterministic assertions in [`verify_numbers.py`](../../16_package_parity_and_exp15_sensitivity_audit_start_28Dec2026/verify_numbers.py):
+
+| Finding ID | Summary | Exact Resolution Applied & Verified |
+|---|---|---|
+| **`[Major-1]`** | `compute_zdict_gain(..., max_workers=None)` multi-worker `Pool(os.cpu_count())` timings (`1.10 s` on `114,656` Lean 4 docs, `18.25 s` on `47,072` Python docs) labeled `1-CPU` in `results.md` & `mega_tech_report` (`Exp 16` verified true serial `1-CPU` = `5.77 s`). | **FIXED:** Updated `select17_and_partC.py`, `partC_lean4_and_python_selection_audit.json`, `17_subpool_saturation_diversity_and_tmlr_closure.tex`, `results.md`, and Companion Google Doc tab `t.c5ni06uxab66` to report `1.10 s` multi-CPU [`5.77 s` 1-CPU] and `18.25 s` multi-CPU; guarded in `verify_numbers.py`; rebuilt `mega_tech_report.pdf`. |
+| **`[Minor-1]`** | `06c_deconfounded_validation.tex:84` read `"establishes four results:"` before a 5-item `enumerate` list after adding Wave 2 Item 5. | **FIXED:** Updated to `"Table~\ref{tab:exp15_lean4_7b} and our companion pool audits establish five results:"`, guarded in `verify_numbers.py`, and recompiled `00_dmlr_zipfit_v2.pdf`, `00_arxiv_zipfit_v3.pdf`, and `00_tmlr_zipfit_v2_anon.pdf` (`0` warnings/overfulls/leaks). |
+| **`[Minor-2]`** | `results.md` Table 2 reported rounded `~94%` / `~77.6%` for `dsir_seed42` vs. exact `93.75%` / `77.37%` (`13,433 / 17,361`). | **FIXED:** Updated `results.md` Table 2 to exact `93.75%` and `77.37% (13,433)`. |
+| **`[Minor-3]`** | `openreview_checklist_v2.md` still listed `31` pages after Wave 2 expansion (`33` pages DMLR/arXiv; `26` pages TMLR anon). | **FIXED:** Updated `openreview_checklist_v2.md` and `tmlr_10742_major_revision_response_v2.md` to exact page counts (`33` pp. DMLR/arXiv, `26` pp. TMLR double-blind). |
+| **`[Minor-4]`** | Safeguard against uploading single-blind `DMLR_2026_ZipFit_v2_source.tar.gz` to double-blind TMLR `#10742`. | **FIXED:** Built dedicated scrubbed double-blind `paper_latex/TMLR_2026_ZipFit_v2_anon_source.tar.gz` (excluding `00_dmlr_zipfit_v2.*`, `00_arxiv_zipfit_v3.*`, `dmlr2e.sty`, and `*.pdf`, verified for `0` author/affiliation/repo leaks in `verify_numbers.py`) and added explicit upload warnings to both `openreview_checklist_v2.md` and `tmlr_10742_major_revision_response_v2.md`. |

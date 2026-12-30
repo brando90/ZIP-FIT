@@ -17,6 +17,7 @@
     },
     "timings": {
       "zlib_zdict_32k_single_thread_s": 1.0973167769843712,
+      "zlib_zdict_32k_worker_mode_note": "Pool(os.cpu_count()) default via max_workers=None on skampere3 (scores/IDs invariant to worker count; true serial max_workers=1 1-CPU on 114,656 Lean 4 docs is 5.765s in Exp 16)",
       "lz4_block_ncd_parallel": {
         "wall_s": 1.099771819950547,
         "workers": 32
@@ -478,6 +479,7 @@
         "timing_and_meta": {
           "wall_s": 18.252332089992706,
           "workers": 1,
+          "worker_mode_note": "Pool(os.cpu_count()) default via max_workers=None on skampere3",
           "dict_bytes": 32768
         }
       },
