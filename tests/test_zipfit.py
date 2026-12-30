@@ -5,7 +5,6 @@ import warnings
 
 import pytest
 
-import example2
 import zip_fit
 import zip_fit.zipfit as zipfit_module
 from zip_fit import (
@@ -309,6 +308,12 @@ def test_run_end_to_end_jsonl_and_local_closures(tmp_path):
 
 
 def test_example2_demo_runs():
+    from pathlib import Path
+
+    repo_root = str(Path(__file__).resolve().parent.parent)
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    example2 = pytest.importorskip("example2")
     scores = example2.run_examples()
     assert scores["identical"] > scores["aligned"] > scores["misaligned"]
     assert scores["lz4_aligned"] > 0.0
@@ -361,6 +366,8 @@ def test_setup_py_and_pyproject_parity():
     from setuptools.config.pyprojecttoml import read_configuration
 
     repo_root = Path(__file__).resolve().parent.parent
+    if not (repo_root / "pyproject.toml").is_file() or not (repo_root / "setup.py").is_file():
+        pytest.skip("pyproject.toml / setup.py only present in repo or sdist root")
     pyproject = read_configuration(str(repo_root / "pyproject.toml"))
     project = pyproject["project"]
 

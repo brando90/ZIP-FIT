@@ -1,0 +1,2 @@
+include LICENSE README.md pyproject.toml setup.py example.py example2.py
+recursive-include tests *.py
