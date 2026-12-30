@@ -133,20 +133,38 @@ def run_single_cell(out_dir: str, model_path: str, method: str, seed: int, bs: i
         print(f"[done] {method} seed {seed}: pass@1={agg['pass@1']*100:.2f}% pass@10={agg['pass@10']*100:.2f}% train_s={meta['train_s']:.0f}s", file=log, flush=True)
 
 
-def query_free_gpus(allowed_gpus: List[int], min_free_mib: int) -> List[int]:
-    r = subprocess.run(
-        ["nvidia-smi", "--query-gpu=index,memory.free,memory.used", "--format=csv,noheader,nounits"],
+def query_free_gpus_once(allowed_gpus: List[int], min_free_mib: int) -> List[int]:
+    r_gpu = subprocess.run(
+        ["nvidia-smi", "--query-gpu=index,uuid,memory.free,memory.used,utilization.gpu", "--format=csv,noheader,nounits"],
         capture_output=True,
         text=True,
         check=True,
     )
+    r_apps = subprocess.run(
+        ["nvidia-smi", "--query-compute-apps=gpu_uuid", "--format=csv,noheader"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    busy_uuids = {line.strip() for line in r_apps.stdout.strip().splitlines() if line.strip()}
     avail = []
-    for line in r.stdout.strip().splitlines():
+    for line in r_gpu.stdout.strip().splitlines():
         parts = [p.strip() for p in line.split(",")]
-        idx, free_m, used_m = int(parts[0]), int(parts[1]), int(parts[2])
-        if idx in allowed_gpus and free_m >= min_free_mib and used_m < 500:
+        idx, uuid, free_m, used_m, util_g = int(parts[0]), parts[1], int(parts[2]), int(parts[3]), int(parts[4])
+        if idx in allowed_gpus and uuid not in busy_uuids and free_m >= min_free_mib and used_m < 500 and util_g == 0:
             avail.append(idx)
     return avail
+
+
+def query_free_gpus(allowed_gpus: List[int], min_free_mib: int, confirm_gap_s: int = 45) -> List[int]:
+    """Require a candidate GPU to have 0 compute processes, <500 MiB used, >=min_free_mib free, and 0%
+    utilization across two checks `confirm_gap_s` apart so sibling queue transitions are never raced."""
+    first = query_free_gpus_once(allowed_gpus, min_free_mib)
+    if not first:
+        return []
+    time.sleep(confirm_gap_s)
+    second = set(query_free_gpus_once(allowed_gpus, min_free_mib))
+    return [g for g in first if g in second]
 
 
 def orchestrate(out_dir: str, model_path: str, allowed_gpus: List[int], min_free_mib: int) -> None:
