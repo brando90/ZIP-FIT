@@ -8,6 +8,8 @@
 
 [Experiment 18](experiments/18_lean4_zstd_matched_control_start_31Dec2026/results.md) tests whether Zstandard improves Lean 4 prediction when the random comparator matches the dictionary selector itself. With exact length and source matching, the five-gram model trained on Zstandard's selection used 0.239 fewer nats per reference token. The result concerns local token prediction. Whether fine-tuning improves the meaning of generated Lean statements under the tighter control is still open.
 
+[Experiment 19](experiments/19_lean4_matched_control_readiness_start_31Dec2026/results.md) verifies the selections, token budgets and evaluation identities needed to test whether compression-based selection improves Lean 4 fine-tuning beyond its own length profile.
+
 ## Submission assessment
 
 **Transactions on Machine Learning Research (TMLR) #10742 major revision, 7/10. International Conference on Machine Learning (ICML) 2027 main track, 4/10. Award NO.** I would pursue the narrower journal revision after author review. It shows why compression needs length controls and where it fails. The positive neural comparison comes from one benchmark with an imperfect judge and a mismatched control. The Python reversal rules out a general recommendation. These are editorial readiness scores, not probabilities.
