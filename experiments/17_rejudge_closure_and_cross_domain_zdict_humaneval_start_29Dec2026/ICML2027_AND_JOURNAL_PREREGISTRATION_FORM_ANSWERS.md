@@ -1,24 +1,18 @@
-# Pre-Registration Draft (OSF / AsPredicted) & Venue Form Answers — `ZIP-FIT` (`12-29-2026`)
+# Statistical testing disclosure for ZIP-FIT (12-30-2026)
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/ICML2027_AND_JOURNAL_PREREGISTRATION_FORM_ANSWERS.md>
-**As of:** 12-29-2026 (aligned with International Conference on Machine Learning [`ICML`] 2027 p-hacking protection policy, `12-28-2026`, Scientific Rigor 12)
 
-**TLDR:** Accurate venue form answers regarding statistical hypothesis testing on newly collected Large Language Model (`LLM`)-generated fine-tuning / judge evaluations across `ZIP-FIT` (`Experiments 11, 12, 13, 15, and 17`), together with a ready-to-paste anonymous Open Science Framework (`OSF`) / `AsPredicted` pre-registration packet matching the pre-run committed `PREREG.md` files. *(Note: `ZIP-FIT`'s recommended submission targets remain `arXiv` v3 + Stanford Digital Repository [`SDR`] and ONE archival journal — Journal of Data-centric Machine Learning Research [`DMLR`] v2 OR Transactions on Machine Learning Research [`TMLR`] Major Revision `#10742` — rather than `ICML` 2027 main track; this packet ensures full compliance regardless of venue.)*
+**As of 12-30-2026.** The International Conference on Machine Learning (ICML) 2027 statistical testing question applies even though the recommended venue is Transactions on Machine Learning Research.
 
----
+**Does the submission report statistical analyses or hypothesis tests on newly collected data? Yes.** We tested newly generated model outputs with executable Python tests and the Lean 4 compiler, and used model-generated judgments of formalization faithfulness. No new human ratings enter these comparisons.
 
-## 1. Accurate Answer to the ICML 2027 Statistical Testing & Pre-Registration Form Question
+**Preregistration and deviations.** We recorded Experiment 17's prompts, models, sampling, gates and five primary contrasts per part in [the repository plan](PREREG.md) at [e631239](https://github.com/brando90/ZIP-FIT/commit/e631239) before these runs. No anonymous external registration link has been verified. Do not represent this repository timestamp as an independent public registry deposit.
 
-- **Form Question 1 — *Does this submission contain statistical analyses or hypothesis tests that rely on newly collected data (human data, LLM-generated annotations or judge scores, or synthetic/simulated data)?***
-  - **Accurate Answer:** **`Yes`** (specifically, paired bootstrap hypothesis tests with Holm–Bonferroni multiple-comparison adjustments over newly generated LLM fine-tuning continuations executed in Python/Lean 4 and, for Lean 4 semantic faithfulness `faithful@1`, blinded `Qwen/Qwen3.6-27B` LLM-judge annotations; zero human-subjects data were collected).
-- **Form Question 2 — *Optional Anonymous Pre-Registration Link (OSF / AsPredicted) & Explanation:***
-  ```text
-  Prior to final GPU evaluation and LLM-judge scoring in each multi-seed deconfounding phase (Experiments 11, 12, 13, 15 + Pre-Results Amendment A1, and Experiment 17), we froze and timestamped exact data-split SHA-256 digests, model checkpoints, prompts, decoding parameters, primary metrics, paired bootstrap resampling units, and Holm-Bonferroni multiple-comparison families in version-controlled PREREG.md files (mirrored in our anonymous pre-registration packet). All protocol deviations and negative or unmet preregistered gates—including Experiment 11's negative HumanEval length-control outcome (-1.00 pp vs. length-matched random), Experiment 13's historical INVALID judge-control gate (3.56% > 2.0% unparsed outputs at max_tokens=512, resolved separately in Experiment 17's versioned max_new_tokens=2048 cache while preserving the historical verdict), and Experiment 15's unmet original conjunctive H15a wording (+0.66 pp vs. shorter length-matched random alongside the two positive Amendment-A1 Zstandard target-dictionary contrasts)—are reported verbatim without post-hoc metric switching.
-  ```
+For HumanEval we reused an existing 82/82 split, with results from prior experiments already known. Of the 24 cells, 21 were fine-tuned and three were untuned baselines. All five registered comparisons are reported, including four significant losses. Each cell ran the first canonical solution as an executor check. We did not independently verify all 82 canonical solutions per cell. The diversity analysis in Part C2 is exploratory. The original Experiment 13 judge-control failure stands. The two Experiment 15 Amendment A1 contrasts do not establish its original conjunctive hypothesis. No completed cross-engine re-judge is claimed here.
 
----
+## Original planning questionnaire (historical, 12-29-2026)
 
-## 2. Ready-to-Paste Anonymous `AsPredicted` / `OSF` Pre-Registration Text (8-Question Standard Format)
+The following records the intended design at freeze time. See [results](results.md) for what ran. The original plan is unchanged.
 
 1. **Data collection — Have any data been collected for this study already?**
    - *No outputs exist yet for Experiment 17 (`outputs_exist_at_freeze = false` at commit freeze on `12-29-2026`).* Experiment 17 Part A re-judges `434` previously unparsed compiled Lean 4 theorem candidates (plus `120` stratified already-parsed cross-engine parity controls) from frozen read-only caches of Experiments 13 and 15; Experiment 17 Part B trains and evaluates `24` new `Qwen/Qwen2.5-1.5B` Low-Rank Adaptation (`LoRA`) cells (`8` arms × `3` seeds `[42, 43, 44]`) on the frozen 13-gram-decontaminated `47,072`-document Python pool and disjoint `82/82` HumanEval split from Experiment 11.
