@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/CKPT_exp17.md>
 
 **Created:** 12-29-2026 19:30 CST
-**Last updated:** 12-30-2026 20:01 CST
+**Last updated:** 12-30-2026 20:08 CST
 
 ## Goal
 Test compression against length controls and audit the Lean 4 judge under the [original protocol](PREREG.md). Codex owns Wave 3 notification. No paid calls.
@@ -15,10 +15,12 @@ Wave 2 Parts C1 and C2 finished. The original mercury2 Part B run finished 24/24
 [Results](results.md) include all five contrasts. Zstandard versus length match fell 2.20 points [−3.60, −0.83], Holm p = 0.00360, 82 problems, three seeds. The Part A agreement check passed (119/120, κ = 0.98291). No final missing-verdict estimate.
 
 ## Stuck / blocked
-Part A running on mercury2 (Python 2483395 under timeout 2483394, launch 19:40 CST). GPU IDs 1–6 visible, automatic sharding. Batch 40 exhausted device memory before recording a row. Batch 16 resumed at zero. Estimate 10–15 GiB per device, sequential sharding with variable utilization, duration uncertain. Stage pinned weights in memory because local and shared disks are near capacity. No inference server. Stop by the 45-minute cutoff (20:09 CST), retain complete records and release devices.
+No active jobs. The foreground mercury2 run (Python 2483395 under timeout 2483394, no scheduler ID) ran from 19:40 to 20:08 Central. Devices 1–6 were visible with automatic sharding. The initial batch size of 40 exhausted memory without writing a row. The retry used 16. The runner wrote 152/554 complete records by the 20:08 Central stop on 12-30-2026. All 32 completed reruns of the 434 previously unparsed items yielded a verdict. Fifteen exceeded 512 output tokens. None reached the 2,048-token cap. There are 402 items left. The batches are ordered by prompt length. These counts do not estimate the recovery rate or decide any of the three Part A hypotheses.
+
+The timeout and Python worker exited. At 20:08 Central, all six devices (1–6) showed 1 MiB used and no ZIP-FIT process. The temporary model copy was removed from shared memory. No inference server or watcher remains for this experiment.
 
 ## Next steps
-[p 9/10] `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` replays Part B. Continue Part A only on verified empty devices 1–6 with the pinned weights. Keep the original judge caches and PREREG.md immutable.
+[p 9/10] `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` replays Part B. Resume the remaining 402 Part A items only on verified empty devices 1–6 with the pinned weights. Keep the original judge caches and PREREG.md immutable.
 
 ## Harvest
 
@@ -60,3 +62,4 @@ Confirm the historical Hugging Face token is revoked and secure coauthor approva
 - 12-30-2026 19:51 CST -- Observed 96/120 parity records. Retired the sleeping alternate watcher and verified its session closed. Rebuilt the technical report without overfull lines.
 - 12-30-2026 19:52 CST -- All 120 parity items parsed. One candidate changed and 60/60 controls agreed. Remaining work uses the separate set of 434.
 - 12-30-2026 20:01 CST -- Saved 136 unique records including 16 originally missing verdicts. Verified the exact 120-row prefix, all 25 model files and the immutable plan.
+- 12-30-2026 20:08 CST -- Stopped by the cutoff, verified device release, matched the remote raw SHA-256 and exported 152 records. Pushed paper and release checks at 2cd23c5.

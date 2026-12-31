@@ -1,7 +1,7 @@
 # Experiment 17 — Python transfer and Lean 4 controls (12-30-2026)
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/README.md>
-**As of 12-30-2026.** [All 24 HumanEval-B cells](results.md) are complete. The Lean 4 re-judge remains open.
+**As of 12-30-2026.** [All 24 HumanEval-B cells](results.md) are complete. The Lean 4 agreement check passed (119/120). The missing-verdict run stopped after 32/434 with 402 still pending.
 
 **Goal.** Test whether compression improves downstream accuracy beyond document length. The Python test uses disjoint selection and evaluation tasks. Part A tests whether the Lean 4 estimates survive a longer judge response budget with the registered cross-engine controls.
 
