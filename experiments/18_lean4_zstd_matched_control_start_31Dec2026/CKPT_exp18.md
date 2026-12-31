@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/18_lean4_zstd_matched_control_start_31Dec2026/CKPT_exp18.md>
 
 **Created:** 12-31-2026 01:28 CST
-**Last updated:** 12-31-2026 01:52 CST
+**Last updated:** 12-31-2026 01:58 CST
 
 SNAP PRE-APPROVAL (Brando, 2026-09-14): you run with full access (permission prompts and sandbox bypassed). Every command, install, Docker/GPU use, file and git operation (branch, commit, push, PR, merge per Rule 46) and every budgeted experiment call needed for this task is already approved. Never stop to ask for permission or confirmation; treat any approval step as granted, proceed, and log what you did. Pause only for a real blocker (missing credential, exhausted budget, a human-only login step).
 
@@ -17,10 +17,10 @@ As of 12-31-2026, the lexical runs and independent verification are complete. Wh
 Seven lexical fits on 186 problems. Loss fell 0.239 [0.190, 0.288] nats per token against exact joint matching. Neural control 0 of 3. [Ledger](results.md). Estimate 9–15 minutes per B200 training cell based on the earlier seed 42 training time of 528 s, plus generation, compilation and judging. At most three concurrent new cells on disjoint empty devices.
 
 ## Stuck / blocked
-All 24 direct 80+ GB devices occupied on first check. Foreground controller 3571429 is checking skampere3 until 01:57:20 Central. Last permitted worker stop 02:08:40. No allocated devices at launch. Use job-local scratch outside the nearly full shared filesystem.
+All 24 direct devices of at least 80 GB were occupied on the first check. [Controller 3571429](results/gpu_window_utc.txt) on skampere3 closed at 01:57:20 Central with 0/13 checks yielding an empty device. On skampere2, device 5 briefly had no active process. It lacked the prepared training environment and became occupied during the check. No cluster allocation, checkpoint, inference process or active job ID remains. The launch window closed 680 seconds before the worker deadline of 02:08:40. Temporary node scratch was removed.
 
 ## Next steps
-[p 9/10] Check availability with `ssh brando9@skampere3.stanford.edu nvidia-smi` on the live socket. Run [the protocol](PREREG.md) from published sources. No polling after 02:09 CST.
+[p 9/10] In a new compute window, check availability with `ssh brando9@skampere3.stanford.edu nvidia-smi` on the live socket. Run [the protocol](PREREG.md) from published sources. Use a fresh private run directory. No further cluster polling in this wave.
 
 ### Reproduction and harvest
 
@@ -36,8 +36,10 @@ export PYTHON="$base/zipfit_exp12/venv/bin/python"
 export MODEL="$base/zipfit_exp12/hf/hub/models--Qwen--Qwen2.5-7B/snapshots/d149729398750b98c0af14eb82c78cfe92750796"
 export W="${W:?new or existing private experiment directory}"
 bash "$E/run18.sh" check
+# Optional CPU reproduction of the completed secondary tests.
 CUDA_VISIBLE_DEVICES="" "$PYTHON" "$E/lexical.py" --model "$MODEL" --exp15-out "$OLD" --lengths "$LENGTHS" --out "$W/out"
 CUDA_VISIBLE_DEVICES="" "$PYTHON" "$E/replay_counts.py" --data "$OLD/data" --model "$MODEL"
+# The primary test starts here after a successful check.
 export GPU="${GPU:?verified empty device}" END_EPOCH="${END_EPOCH:?absolute stop time in seconds}"
 for seed in 42 43 44; do bash "$E/run18.sh" train "$seed"; done
 bash "$E/run18.sh" compile
@@ -61,3 +63,5 @@ None for this run.
 - 12-31-2026 01:44 CST -- All 11 model files, three token streams and archived cells verified. Busy GPU guard returned 75 before training. Foreground checks running.
 - 12-31-2026 01:46 CST -- Full-count replay passed. Checked updated journal, preprint, short article and technical report.
 - 12-31-2026 01:52 CST -- Addressed the four review findings. Verified the original comparison files by hash and added a regression test for synchronized cache changes.
+- 12-31-2026 01:54 CST -- Verified the five active PDFs on origin/main at dd060dd. Both test suites and the historical and lexical verifiers passed.
+- 12-31-2026 01:58 CST -- Checked that the controller exited with all three seeds unlaunched, harvested zero files, confirmed no allocation or surviving worker and removed temporary remote scratch.

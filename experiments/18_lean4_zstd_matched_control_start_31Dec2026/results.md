@@ -2,9 +2,9 @@
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/18_lean4_zstd_matched_control_start_31Dec2026/results.md>
 
-**Status:** IN PROGRESS (started 12-31-2026 01:28 CST)
+**Status:** PARTIAL (12-31-2026). Lexical tests complete. Neural test blocked before training.
 
-**Last updated:** 12-31-2026 01:52 CST
+**Last updated:** 12-31-2026 01:58 CST
 
 As of 12-31-2026, training a five-gram model on Zstandard’s selection reduced loss on held-out Lean statements by 0.239 nats per token even after matching both length and source. **The primary 7B comparison remains open (0/3 completed control fits).** The lexical model sees only four previous tokens and cannot establish semantic faithfulness.
 
@@ -14,8 +14,8 @@ As of 12-31-2026, training a five-gram model on Zstandard’s selection reduced 
 |---|---|---|
 | Selection and tokenization | DONE | 5/5 input hashes, 7/7 selections, 3/3 packed controls |
 | Lexical prediction (L18) | DONE | 7/7 fits, 1,302/1,302 per-problem losses independently reproduced |
-| Neural training (H18) | PENDING | 0/3 new control fits, no estimates |
-| Generation, Lean verification and judging | PENDING | 0/8,928 new sampled outputs, no primary test |
+| Neural training (H18) | BLOCKED | 0/3 new control fits, no estimates |
+| Generation, Lean verification and judging | NOT RUN | 0/8,928 new sampled outputs, no primary test |
 
 ## Can document length and source explain the lexical advantage?
 
@@ -44,9 +44,14 @@ The [ICML 2027 question](https://blog.icml.cc/2026/12/28/introducing-protections
 - 01:46 Central. Rebuilt the anonymous [eight-page article](../../paper_latex/DMLR_2026_ZipFit_v2/short/00_tmlr_zipfit_short_anon.pdf) (references on page 9), the 26-page anonymous journal revision, both 33-page named versions and the [17-page technical report](../../paper_latex/mega_tech_report/mega_tech_report.pdf). All three full source archives compiled in clean directories after extraction.
 - 01:50 Central. [Stanford Claude review](qa/stanford_claude_light_12-31-2026.md) returned PASS_WITH_FIXES with zero critical issues. Clarified possible short shared fragments, the minimum simulated p-value, the original comparator and the consequence of missing judge verdicts.
 - 01:52 Central. Matched all 498 historical control keys, rechecked 9,486 archived outputs (8,928 samples and 558 greedy outputs), and verified the [ten historical checksums](exp15.sha256) in the launch and scoring paths. No new judge calls.
+- 01:54 Central. Pushed [the revised papers](https://github.com/brando90/ZIP-FIT/commit/dd060dd75c36fdccbbcf6409178f1f5ac6d06482) after fixing the review findings. Package tests passed 30/30, Experiment 18 tests 23/23 and Experiment 16 numerical checks 147/147. Replayed the 24 prior Python cells and verified 152 existing judge records. The anonymous body ends on page 8 and references begin on page 9. Full and short anonymous builds passed layout, reference and identity checks.
+- 01:57 Central. [Controller 3571429](results/gpu_window_utc.txt) closed at 01:57:20. None of 13 checks on skampere3 found an empty device. A briefly free H200 on skampere2 lacked the prepared environment and was occupied by the next check. The last launch time reserved 680 seconds for a full run before the worker deadline. No new fits, scored samples or scheduler jobs. No changes to the registered tests.
+- 01:58 Central. Confirmed no worker or inference server from this run and no generated files. Removed private node scratch and checked the original pool remained intact. New paid spend was $0.00.
 
 ## Reproduce and continue
 
 Run [the offline verifier](verify_numbers.py) against the stored seven ordered selections and loss vectors. The [checkpoint](CKPT_exp18.md) has the host commands, prerequisites and harvest steps. The raw pool, original model outputs, compiler records and judge replies remain on the run host.
+
+**Active job IDs:** none. No neural checkpoint was created. In a future run, start with the checkpoint's environment and `bash "$E/run18.sh" check`. Harvest with `find "$W/out/runs" -name generations.json -exec sha256sum {} +`. Run the primary analysis only after all three seeds, compilation and judging are complete.
 
 **TLDR-end:** [ZIP-FIT: Experiment 18] Both lexical comparisons passed. The registered test of neural faithfulness remains open.

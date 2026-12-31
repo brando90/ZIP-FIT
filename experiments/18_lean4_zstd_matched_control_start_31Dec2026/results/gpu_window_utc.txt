@@ -1,0 +1,15 @@
+Foreground controller 3571429
+2026-12-31T07:41:44.510164 free candidates [] min used MiB 72926
+2026-12-31T07:42:59.626880 free candidates [] min used MiB 72926
+2026-12-31T07:44:14.801089 free candidates [] min used MiB 81070
+2026-12-31T07:45:29.917042 free candidates [] min used MiB 81070
+2026-12-31T07:46:45.033908 free candidates [] min used MiB 81070
+2026-12-31T07:48:00.150826 free candidates [] min used MiB 81070
+2026-12-31T07:49:15.268548 free candidates [] min used MiB 81070
+2026-12-31T07:50:30.432334 free candidates [] min used MiB 81070
+2026-12-31T07:51:45.660344 free candidates [] min used MiB 81070
+2026-12-31T07:53:00.803965 free candidates [] min used MiB 81070
+2026-12-31T07:54:15.918563 free candidates [] min used MiB 81070
+2026-12-31T07:55:31.037785 free candidates [] min used MiB 81070
+2026-12-31T07:56:46.153023 free candidates [] min used MiB 81070
+closed 2026-12-31T07:57:20.000107 unlaunched [42, 43, 44]
