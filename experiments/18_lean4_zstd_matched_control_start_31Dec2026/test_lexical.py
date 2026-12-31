@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lexical import events, fit_score
 from prepare import exact, distance
 from stats18 import lexical_report, paired
+from replay_counts import direct
 
 
 def test_suffix_and_four_token_boundary():
@@ -38,6 +39,8 @@ def test_all_orders_match_naive_enumeration():
                           if tuple(doc[i-j:i]) == h[4-j:]]
             p = (successors.count(token) + 5 * p) / (len(successors) + 5)
         expected -= math.log(p)
+    nll = direct(docs, [h+(x,) for h, x in query], 4)
+    assert sum(nll) == pytest.approx(expected)
     assert fit_score(docs, [query], 4) == pytest.approx([expected / len(query)])
 
 
