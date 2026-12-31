@@ -32,6 +32,7 @@ setup(
             "brotli",
         ],
         "dev": [
+            "setuptools>=61.0.0",
             "pytest>=6.0",
             "flake8>=3.9",
             "black>=21.0",

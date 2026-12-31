@@ -9,6 +9,8 @@ umask 077
 : "${OUT:?partA_rejudge directory with frozen inputs}"
 : "${RUNNER:?path to rejudge17_partA.py}"
 [[ $(hostname -s) == mercury2 ]]
+here=$(cd "$(dirname "$0")" && pwd)
+[[ $MODEL == /* && $RUNNER == /* && $OUT == /* && $PYTHON == /* ]]
 cd "$OUT"
 exec 9>transformers.lock
 flock -n 9 || exit 2
@@ -20,6 +22,24 @@ echo "cbcb46bc8f4308fed0bac378c530435aa3c031dec9b1cd5218266fa08da582af  $RUNNER"
 [[ ! -e rejudge_554_outputs.jsonl && ! -e ../results_out/partA_rejudge_closure.json ]]
 "$PYTHON" - <<'PY'
 from importlib.metadata import version
+import json
+from pathlib import Path
+cache = Path("transformers_2048.jsonl")
+if cache.exists():
+    data = cache.read_bytes()
+    if data and not data.endswith(b"\n"):
+        raise SystemExit("incomplete last row, inspect before resuming")
+    expected = {r["key"]: r for r in map(json.loads, Path("items_to_judge_554.jsonl").read_bytes().splitlines())}
+    seen = set()
+    for row in map(json.loads, data.splitlines()):
+        key = row["key"]
+        if key in seen or key not in expected or any(
+            row[k] != expected[key][k] for k in ("id", "role", "kind", "orig_parsed", "orig_faithful", "in_exp13")
+        ):
+            raise SystemExit("duplicate or mismatched cached row")
+        seen.add(key)
+    if len(seen) == 554:
+        raise SystemExit("all 554 items already complete")
 for key, target in {"torch":"2.6.0+cu124","transformers":"5.24.1","accelerate":"1.16.0"}.items():
     if version(key) != target:
         raise SystemExit(f"unexpected version for {key}")
@@ -52,6 +72,11 @@ release() {
 trap release EXIT
 trap 'exit 130' INT TERM HUP
 date -u
+(( END_EPOCH - $(date +%s) > 105 )) || exit 124
+if command -v squeue >/dev/null; then squeue -u "$USER"; fi
+nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv
+(cd "$MODEL" && sha256sum -c "$here/qwen36_27b_snapshot.sha256")
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 empty_devices
 sleep 45
 empty_devices
@@ -61,7 +86,7 @@ remaining=$((END_EPOCH - $(date +%s)))
 timeout --kill-after=10s "${remaining}s" "$PYTHON" -u "$RUNNER" \
   --model_path "$MODEL" --items_jsonl "$OUT/items_to_judge_554.jsonl" \
   --out_jsonl "$OUT/transformers_2048.jsonl" --max_new_tokens 2048 \
-  --batch_size "${BATCH_SIZE:-40}" &
+  --batch_size "${BATCH_SIZE:-16}" &
 worker=$!
 echo "timeout PID $worker"
 wait "$worker"

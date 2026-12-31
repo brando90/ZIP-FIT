@@ -1,0 +1,51 @@
+{
+  "items_sha256": "74f5c1473f54c7e25c9c0385e8a658fafa8a29513b38e187fc8b563b7a46f8e7",
+  "public_sha256": "692b5439d7895cbecfcda3f99ddb35d582da130f4dd74ea50c0369883f477de1",
+  "raw_sha256": "623814fa71f6a83cb43bd6e716f550a0ab8317bda287eabc0ae9756f2d2fdc76",
+  "summary": {
+    "G17A_parity_PASS": true,
+    "faithful": {
+      "accuracy": 0.9916666666666667,
+      "cohen_kappa": 0.982905982905983,
+      "fn": 0,
+      "fp": 1,
+      "icc_a1": 0.9830460179512752,
+      "icc_c1": 0.9830460179512752,
+      "kendall_tau_b": 0.9830496196132975,
+      "mae": 0.008333333333333333,
+      "matches": 119,
+      "mean_bias_new_minus_ref": 0.008333333333333333,
+      "mean_new": 0.425,
+      "mean_ref": 0.4166666666666667,
+      "n": 120,
+      "pearson_r": 0.9830496196132974,
+      "spearman_rho": 0.9830496196132974,
+      "tn": 69,
+      "tp": 50
+    },
+    "faithful_last_match": {
+      "accuracy": 0.9916666666666667,
+      "cohen_kappa": 0.982905982905983,
+      "fn": 0,
+      "fp": 1,
+      "icc_a1": 0.9830460179512752,
+      "icc_c1": 0.9830460179512752,
+      "kendall_tau_b": 0.9830496196132975,
+      "mae": 0.008333333333333333,
+      "matches": 119,
+      "mean_bias_new_minus_ref": 0.008333333333333333,
+      "mean_new": 0.425,
+      "mean_ref": 0.4166666666666667,
+      "n": 120,
+      "pearson_r": 0.9830496196132974,
+      "spearman_rho": 0.9830496196132974,
+      "tn": 69,
+      "tp": 50
+    },
+    "first_last_differences": 0,
+    "parity_parsed": 120,
+    "previously_unparsed_records": 0,
+    "previously_unparsed_remaining": 434,
+    "total": 120
+  }
+}

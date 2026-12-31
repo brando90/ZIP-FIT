@@ -2,9 +2,9 @@
 
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results.md>
-**Companion Google Doc:** <https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit>
+**Companion Google Doc:** <https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit?tab=t.sogostebeods>
 
-**As of 12-30-2026.** The HumanEval stress test is complete. Zstandard dictionary selection lowered Pass@1 by 2.20 percentage points against its own length-matched control. The Lean 4 re-judge remains open. No new paid spend.
+**As of 12-30-2026.** The HumanEval stress test is complete. Zstandard dictionary selection lowered Pass@1 by 2.20 percentage points against its own length-matched control. The Lean 4 re-judge is in progress. No new paid spend.
 
 **Protocol.** [Frozen plan](PREREG.md) at [e631239](https://github.com/brando90/ZIP-FIT/commit/e63123907d27112433baaa2b6cfed309c7218f6b). The 24 Python cells and their analyses came from the original run. Wave 3 recovered and replayed the records without retraining. The diversity audit (C2) is exploratory.
 
@@ -14,8 +14,23 @@
 | Part C1: Lean 4 (`114,656`-doc) exact `20`-bin `zstd_dict_lmr` Kolmogorov–Smirnov (`KS`) & subpool variance decomposition + Python (`47,072`-doc) short-subpool saturation audit | `DONE` | `select17_and_partC.py` -> [`results/partC_lean4_and_python_selection_audit.json`](results/partC_lean4_and_python_selection_audit.json) (`87 s` CPU, `0` GPUs on `skampere3`) |
 | Part C2: Intra-selection lexical `Distinct-1/3/5`, shuffled whole-selection redundancy, `5`-gram near-duplicate concentration, & exact `185`/`82`-target coverage entropy (`TMLR #10742` Reviewer `6hRP` W2) | `DONE` | `run_partC2_diversity_and_coverage_audit.py` -> [`results/partC2_diversity_and_redundancy_audit.json`](results/partC2_diversity_and_redundancy_audit.json) (`241.25 s` CPU, `0` GPUs on `skampere3`) |
 | Phase D: `MANIFEST.in` sdist/wheel `30/30` clean-venv verification + `00_dmlr_zipfit_v2.pdf`, `00_arxiv_zipfit_v3.pdf`, zero-leak `00_tmlr_zipfit_v2_anon.pdf`, `[TBD]`-free TMLR response, `mega_tech_report.pdf`, Ranked `README.md`, Companion Google Doc & Light QA | `DONE` | [`MANIFEST.in`](../../MANIFEST.in) (`30/30` clean-venv `pytest`), [`00_tmlr_zipfit_v2_anon.pdf`](../../paper_latex/DMLR_2026_ZipFit_v2/00_tmlr_zipfit_v2_anon.pdf) (`0` leaks), [`tmlr_10742_major_revision_response_v2.md`](tmlr_10742_major_revision_response_v2.md) |
-| Part A, Lean 4 re-judge | Pending | The skampere3 watcher used the same engine as the original judge. It was paused before inference to preserve the registered Transformers comparison. |
+| Part A, Lean 4 re-judge | Running | The alternate skampere3 watcher was retired before inference. The registered Transformers run on mercury2 reported 120/120 parity items by 19:52 Central. The 434 old missing verdicts are a separate group. |
 | Part B, HumanEval-B | Complete | [24 cell summaries, matrices and contrasts](results/partB_humaneval_dictionary_stress_test.json) and [offline replay](verify_partB.py) |
+
+## Part A — Registered cross-engine check
+
+**The prespecified parity gate passed.** The [120-row comparison](results/partA_metadata.jsonl) had 120 parsed responses. The two engines agreed on 119 (99.17%, threshold 114/120), with Cohen’s κ = 0.98291 (threshold 0.90). Of 60 original candidates, one changed from unfaithful to faithful. All 60 controls agreed. The first and last regex matches gave identical verdicts. These controls measure agreement with cached outputs, not correctness against expert labels.
+
+Pearson, Spearman and Kendall correlations were all 0.98305. Both single-measure intraclass correlations were 0.98305, mean absolute error was 0.00833 and mean bias was +0.00833 (Transformers minus vLLM, with faithful coded 1). The [checkpoint](results/partA_checkpoint.json) records both parsers and hashes. Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/harvest_partA.py` to verify the released metadata offline. The exporter joins each record to the frozen key and drops prompt and response text.
+
+The active run uses Transformers 5.24.1 and the 2,048-token cap. The alternate same-engine watcher never produced a verdict. The first batch size (40) exceeded device memory before writing any records. The restart uses batches of 16 with the same pinned inputs, model and greedy decoding. Keep the historical caches and original failed gate unchanged. Retrieve the completed records with the following command.
+
+```bash
+scratch=$(mktemp -d)
+job=brando9@mercury2.stanford.edu:/dfs/scratch0/brando9/zipfit_exp17/partA_rejudge
+scp "$job/items_to_judge_554.jsonl" "$job/transformers_2048.jsonl" "$scratch/"
+python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/harvest_partA.py --export "$scratch/items_to_judge_554.jsonl" "$scratch/transformers_2048.jsonl" --dest "$scratch/verified"
+```
 
 ## Part B — Does a target dictionary improve Python generation beyond length?
 
@@ -35,7 +50,13 @@ For H17B-5 the 90% problem interval [−1.69, +0.18] lies within the prespecifie
 
 **Interpretation.** The Python reversal limits the Lean 4 claim. It cannot isolate domain as the cause because the model size, task and evaluation also differ. High overlap among short selections does not imply equal downstream performance. Even the stratified selector, which took only 9.91% of the short-instruction pool, trailed random on this split.
 
-**Provenance.** The remote job ended on 12-30-2026 at 00:41 Pacific. The split file matched Experiment 11 byte for byte. Replaying the original aggregation on the 24 individual result files reproduced the [cluster receipt](results/partB_humaneval_dictionary_stress_test.json) byte for byte (SHA-256 `6bb17d6951462d67996d239234602a9de2ad6e072a7f8747ee7e0285a18b0f49`). Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` from the repository root with NumPy and SciPy. The archived matrices suffice to reproduce the primary comparisons without model weights or generated code.
+**Provenance.** All four held-out and target identity and content digests were rechecked directly on the stored JSONL files. The remote job ended on 12-30-2026 at 00:41 Pacific. The split file matched Experiment 11 byte for byte. Replaying the original aggregation on the 24 individual result files reproduced the [cluster receipt](results/partB_humaneval_dictionary_stress_test.json) byte for byte (SHA-256 `6bb17d6951462d67996d239234602a9de2ad6e072a7f8747ee7e0285a18b0f49`). Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` from the repository root with NumPy and SciPy. The archived matrices suffice to reproduce the primary comparisons without model weights or generated code.
+
+## Release verification (12-30-2026)
+
+The prior archives omitted `plots/fig_length_window_ablation.pdf` and `plots/fig_zdict_scaling.pdf`. [The builder](../../paper_latex/build_zipfit_sources.py) now compiles each manuscript twice, once from clean source and again from its own extracted archive. Both builds produced the same rendered text in each case. The DMLR and arXiv archives have 27 files each (33 pages), and the anonymous TMLR archive has 29 files (25 pages). The anonymous author block, metadata, URLs and source checks exclude identifying affiliations and project links. Ordinary citations to authors' prior work remain.
+
+The first isolated test lacked `setuptools`, which the packaging test imports. Both development extras now declare it. The source distribution and installed 1.1.0 wheel each passed 30/30 tests with the compression extras. All 31 wheel package files matched the source distribution byte for byte. No package or manuscript was submitted.
 
 ## Parts C1 and C2 — Selection diagnostics
 

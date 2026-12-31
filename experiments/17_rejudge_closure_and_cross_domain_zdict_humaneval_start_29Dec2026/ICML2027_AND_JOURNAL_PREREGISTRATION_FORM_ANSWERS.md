@@ -2,13 +2,13 @@
 
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/ICML2027_AND_JOURNAL_PREREGISTRATION_FORM_ANSWERS.md>
 
-**As of 12-30-2026.** The International Conference on Machine Learning (ICML) 2027 statistical testing question applies even though the recommended venue is Transactions on Machine Learning Research.
+**As of 12-30-2026.** The International Conference on Machine Learning (ICML) 2027 [statistical testing question](https://blog.icml.cc/2026/12/28/introducing-protections-against-p-hacking-and-llm-based-p-hacking/) applies even though the recommended venue is Transactions on Machine Learning Research.
 
 **Does the submission report statistical analyses or hypothesis tests on newly collected data? Yes.** We tested newly generated model outputs with executable Python tests and the Lean 4 compiler, and used model-generated judgments of formalization faithfulness. No new human ratings enter these comparisons.
 
 **Preregistration and deviations.** We recorded Experiment 17's prompts, models, sampling, gates and five primary contrasts per part in [the repository plan](PREREG.md) at [e631239](https://github.com/brando90/ZIP-FIT/commit/e631239) before these runs. No anonymous external registration link has been verified. Do not represent this repository timestamp as an independent public registry deposit.
 
-For HumanEval we reused an existing 82/82 split, with results from prior experiments already known. Of the 24 cells, 21 were fine-tuned and three were untuned baselines. All five registered comparisons are reported, including four significant losses. Each cell ran the first canonical solution as an executor check. We did not independently verify all 82 canonical solutions per cell. The diversity analysis in Part C2 is exploratory. The original Experiment 13 judge-control failure stands. The two Experiment 15 Amendment A1 contrasts do not establish its original conjunctive hypothesis. No completed cross-engine re-judge is claimed here.
+For HumanEval we reused an existing 82/82 split, with results from prior experiments already known. Of the 24 cells, 21 were fine-tuned and three were untuned baselines. All five registered comparisons are reported, including four significant losses. Each cell ran the first canonical solution as an executor check. We did not independently verify all 82 canonical solutions per cell. The diversity analysis in Part C2 is exploratory. The original Experiment 13 judge-control failure stands. The two Experiment 15 Amendment A1 contrasts do not establish its original conjunctive hypothesis. The 120-item cross-engine agreement check passed (119 matches, Cohen’s κ = 0.98291). The larger re-judging study is incomplete. We did not run the resolved-cache tests.
 
 ## Original planning questionnaire (historical, 12-29-2026)
 
