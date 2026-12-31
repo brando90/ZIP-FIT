@@ -74,7 +74,9 @@ def validate(rows):
         summary["G17A_parity_PASS"] = (primary["matches"] >= 114 and
                                        primary["cohen_kappa"] >= 0.90)
     else:
-        summary["G17A_parity_PASS"] = None
+        # The denominator stays 120. An absent verdict cannot count as
+        # agreement or supply a binary kappa, so never certify that gate.
+        summary["G17A_parity_PASS"] = False
     return summary
 
 

@@ -6,7 +6,11 @@
 \usepackage{booktabs,longtable,array,tabularx,makecell}
 \usepackage{xcolor}
 \usepackage{graphicx}
-\usepackage{url}
+\usepackage{xurl}
+\usepackage{ragged2e}
+% Give long model names and source paths room to wrap, including in headings.
+\setlength{\emergencystretch}{4em}
+\AtBeginDocument{\RaggedRight}
 \usepackage[hidelinks]{hyperref}
 \usepackage{enumitem}
 \setlist{nosep}

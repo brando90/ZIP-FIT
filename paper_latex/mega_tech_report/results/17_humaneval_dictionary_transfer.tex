@@ -1,0 +1,41 @@
+%% title: Target dictionaries reduced Python Pass@1 against length controls
+%% result-date: 12-30-2026
+%% result-time: 19:31
+%% experiment: 17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026
+%% headline: Zstandard scored $33.86\%$ versus $36.06\%$ for matched random on $82$ held-out HumanEval tasks. Four of five preregistered comparisons were significantly negative.
+
+\subsection*{Bottom line}
+Across three seeds, Zstandard lost to a random control matched to its own length distribution by $2.20$ percentage points.
+It won on $19$ problems, lost on $38$ and tied on $25$ after averaging seeds.
+Stratification did not rescue performance on this pool.
+The Lean~4 result concerns a different model, task and evaluation, so the sign change cannot isolate a domain effect.
+
+\subsection*{Results}
+% Provenance: Experiment 17B, primary5_contrasts, receipt 6bb17d69 at bc24e89.
+\FitWidth{\begin{tabular}{@{}llrrcr@{}}
+\toprule
+Selector & Comparison & Pass@1 (\%) & Control (\%) & Difference [95\% interval] & Holm $p$ \\
+\midrule
+Zstandard & Length match & 33.86 & 36.06 & $-2.20\ [-3.60,-0.83]$ & 0.00360 \\
+Stratified Zstandard & Random & 29.76 & 31.32 & $-1.57\ [-2.78,-0.43]$ & 0.01088 \\
+Zstandard & gzip-6 & 33.86 & 36.00 & $-2.13\ [-3.25,-1.08]$ & 0.00020 \\
+DEFLATE dictionary & gzip-6 & 30.67 & 36.00 & $-5.33\ [-7.01,-3.76]$ & 0.00020 \\
+Headerless LZ4 & gzip-6 & 35.24 & 36.00 & $-0.75\ [-1.87,+0.37]$ & 0.18936 \\
+\bottomrule
+\end{tabular}}
+
+\subsection*{Caveats}
+The estimates reuse the same $82$ held-out problems as Experiment~11.
+Intervals resample problems with seeds fixed.
+When resampling both seeds and problems, the exploratory $95\%$ intervals are $[-4.63,-0.10]$ points for Zstandard against length match and $[-3.48,+0.18]$ for stratified Zstandard against random.
+Only the latter includes zero.
+For LZ4 versus gzip-6, the problem-only $90\%$ interval $[-1.69,+0.18]$ is inside the prespecified $\pm 2$-point equivalence margin.
+
+\subsection*{Appendix: methods, harness and model}
+Qwen2.5-1.5B ran on RTX~A4000 hardware for $21$ low-rank adaptation runs ($1{,}998{,}848$ tokens each) and three untuned controls.
+All $24$ cells evaluated $20$ samples on each problem ($39{,}360$ total, temperature $0.8$, top-$p$ $0.95$, maximum $384$ new tokens).
+We replayed the prespecified paired bootstrap ($50{,}000$ draws, seed $20261229$, two-sided plus-one correction, Holm family of five).
+The aggregation from all cell files matched the original receipt byte for byte.
+See the \href{https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results.md}{experiment record},
+\href{https://github.com/brando90/ZIP-FIT/commit/bc24e898446122b6e709d4fbbb97a507f04506e6}{commit bc24e89} and
+\href{https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit?tab=t.sogostebeods}{companion document}.

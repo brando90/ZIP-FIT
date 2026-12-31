@@ -1,0 +1,47 @@
+%% title: How often did the Lean 4 judge repeat its verdict?
+%% result-date: 12-30-2026
+%% result-time: 19:52
+%% experiment: 17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026
+%% headline: The two inference engines agreed on $119/120$ previously parsed items ($\kappa=0.983$). This check cannot resolve the $434$ originally missing verdicts.
+
+\subsection*{Bottom line}
+The same model produced the same verdict on $59$ of $60$ candidates and all $60$ controls.
+All $120$ responses parsed again. The only change was a candidate that the earlier run had called unfaithful.
+Both preregistered agreement thresholds passed ($114/120$ and $\kappa\geq 0.90$).
+The two runs differ in both inference engine and token limit.
+
+\subsection*{Results}
+% Provenance: results/partA_checkpoint.json, faithful (first regex occurrence).
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Transformers verdict} & \\
+\cmidrule(lr){2-3}
+Earlier vLLM verdict & Faithful & Unfaithful & Total \\
+\midrule
+Faithful   & 50 & 0 & 50 \\
+Unfaithful &  1 & 69 & 70 \\
+\midrule
+Total & 51 & 69 & 120 \\
+\bottomrule
+\end{tabular}
+
+Agreement was $99.17\%$, with Cohen's $\kappa=0.98291$.
+Mean absolute error and signed bias were both $0.00833$ (faithful $=1$, Transformers minus vLLM).
+Pearson, Spearman and Kendall correlations and both intraclass correlations rounded to $0.98305$.
+Taking the last verdict in place of the first changed no labels on this sample.
+
+\subsection*{Caveats}
+The stratified sample conditions on a successful parse in the original run.
+It excludes all $434$ previously unparsed items in the $11{,}278$-item combined cache.
+The comparison measures repeatability, not semantic validity.
+Experiment~13's historical failure remains in force.
+No resolved-cache estimates enter the manuscript.
+
+\subsection*{Appendix: methods, harness and model}
+The frozen sample comprises $30$ candidates of each original verdict and $20$ each of gold, mismatched and corrupted controls (seed $20261229$).
+We used the same Qwen3.6-27B weights in bfloat16, Transformers 5.24.1, greedy decoding without thinking and a $2{,}048$-token limit on RTX~A4000 hardware.
+The reference used vLLM and a $512$-token limit.
+The \href{https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/results.md}{experiment record}
+links the sanitized item metadata and offline replay.
+See the \href{https://github.com/brando90/ZIP-FIT/commit/e63123907d27112433baaa2b6cfed309c7218f6b}{frozen protocol}
+and the \href{https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit?tab=t.sogostebeods}{dated results document}.

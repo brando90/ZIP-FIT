@@ -21,7 +21,7 @@ TMLR = "00_tmlr_zipfit_v2_anon"
 TARGETS = {DMLR: "DMLR_2026_ZipFit_v2", ARXIV: "arXiv_ZipFit_v3",
            TMLR: "TMLR_2026_ZipFit_v2_anon"}
 ANON_LEAK = re.compile(
-    r"obbad|mlauzi|brando90|brando9@|stair-lab|stanford\s+(?:university|school)|"
+    r"cs\s*197|sherlock|skampere|mercury[12]|experiments/|obbad|mlauzi|brando90|brando9@|stair-lab|stanford\s+(?:university|school)|"
     r"@(?:cs\.)?stanford\.edu|github\.com/[^/\s]+/zip[-_]fit|/Users/|/dfs/scratch", re.I)
 AUTHORS = ["Elyas Obbad", "Brando Miranda", "Iddah Mlauzi", "Rylan Schaeffer",
            "Kamal Obbad", "Suhana Bedi", "Sanmi Koyejo"]
@@ -35,6 +35,12 @@ def check(condition, msg):
 def inputs(stem):
     files = {p.name: p.read_bytes() for p in SRC.glob("*.tex") if not p.name.startswith("00_")}
     files[stem + ".tex"] = (SRC / (stem + ".tex")).read_bytes()
+    if stem == TMLR:
+        # Remove private full-line editorial comments. Inline TeX percent signs
+        # can control spacing, so leave those in place.
+        for name, data in files.items():
+            files[name] = b"".join(line for line in data.splitlines(keepends=True)
+                                   if not line.lstrip().startswith(b"%"))
     if stem == ARXIV:
         # Inline the named wrapper so automated compilers see one documentclass.
         entry = files[stem + ".tex"]
@@ -53,6 +59,12 @@ def inputs(stem):
                  "plots/remove_misaligned_data2.png", "plots/runtime_zip_fit_vs_dsir_code.png",
                  "plots/zipf.png"):
         files[name] = (SRC / name).read_bytes()
+        if stem == TMLR:
+            info = files[name].decode("latin1")
+            if name.endswith(".pdf"):
+                info += subprocess.check_output(["pdfinfo", SRC / name]).decode()
+            check(not ANON_LEAK.search(info) and not any(a in info for a in AUTHORS),
+                  "identifying figure metadata in " + name)
     return files
 
 
@@ -63,7 +75,7 @@ def build(directory, stem):
     env.update(SOURCE_DATE_EPOCH="1798675200", FORCE_SOURCE_DATE="1")
     r = subprocess.run(["latexmk", "-norc", "-pdf", "-halt-on-error", "-interaction=nonstopmode",
                         stem + ".tex"], cwd=directory, env=env, text=True, errors="replace",
-                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=900)
     check(r.returncode == 0, r.stdout[-3000:])
     log = (directory / (stem + ".log")).read_text(errors="replace")
     issues = [line for line in log.splitlines() if re.search(
@@ -73,11 +85,13 @@ def build(directory, stem):
     text = subprocess.check_output(["pdftotext", "-layout", pdf, "-"]).decode()
     check("??" not in text and "TBD" not in text and "XXXX" not in text, "unresolved text")
     check("33.86" in text and "0.00360" in text and "0.18936" in text, "missing Python results")
+    check("119/120" in text and "0.983" in text, "missing agreement check")
     first = text.split("\f")[0]
     if stem == TMLR:
         meta = subprocess.check_output(["pdfinfo", "-url", pdf]).decode()
         meta += subprocess.check_output(["pdfinfo", pdf]).decode()
         check("Anonymous authors" in first and not any(a in first for a in AUTHORS), "byline")
+        check(not re.search(r"Koyejo|Schaeffer|Miranda|Bedi|Mlauzi|Obbad", first.split("Abstract")[0]), "author in byline")
         # Bibliographic citations to prior work by individual authors are legitimate.
         check(not ANON_LEAK.search(text + meta), "identifying affiliation, contact or repository")
     else:

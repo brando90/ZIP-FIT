@@ -7,6 +7,9 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 \documentclass{article}
+% Load float before hyperref so captions receive one hyperlink destination.
+\usepackage{float}
+\usepackage[T1]{fontenc}
 \usepackage{tmlr}
 
 \usepackage{amsmath,amsfonts,amssymb}
@@ -40,9 +43,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 
-\def\month{XX}
-\def\year{XXXX}
-\def\openreview{\url{https://openreview.net/forum?id=XXXX}}
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
@@ -70,7 +71,7 @@
 % Broader Impact Statement (TMLR: unnumbered section before references, zero URL leaks)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsubsection*{Broader Impact Statement}
-\texttt{ZIP-FIT} is a lightweight data-selection framework that uses standard lossless compressors to prioritize training sequences resembling a small target validation set. Reducing dependence on GPU-intensive embedding models or gradient stores can lower selection overhead and democratize domain adaptation when specialized target data are scarce. At the same time, target-conditioned compression introduces concrete downstream risks that practitioners must manage carefully. First, conditioning on a small target validation sample can amplify demographic, linguistic, topical, stylistic, or formatting biases already present in those examples. Second, normalized compression distance (NCD) preferentially rewards exact or near-duplicate surface patterns, which increases the risk of concentrating memorized passages, copyrighted snippets, personally identifiable information (PII), or benchmark-overlapping test items when applied to web-scale or scraped repositories. Third, because lossless NCD penalizes documents that differ in byte length from the target examples, na\"ive top-$K$ filtering can pull short off-domain boilerplate unless deduplication, length controls (or target-dictionary scoring), provenance filtering, privacy screening, and target-vs.-test decontamination checks are applied before fine-tuning. Finally, total environmental and computational cost depends on end-to-end selection plus fine-tuning across the full pipeline on common hardware, rather than selection time in isolation. All corpora and evaluation benchmarks used in this work are publicly available; our anonymized open-source supplementary release (\texttt{zip-fit} \texttt{1.1.0}, Apache~2.0) enforces deterministic \texttt{gzip}/\texttt{LZ4} defaults, empty-string guards, headerless \texttt{lz4\_block}, $O(N)$ raw-\texttt{DEFLATE} \texttt{zdict} scoring, and lazy optional imports to prevent accidental uncompressed scoring.
+\texttt{ZIP-FIT} is a lightweight data-selection framework that uses standard lossless compressors to prioritize training sequences resembling a small target validation set. Reducing dependence on GPU-intensive embedding models or gradient stores can lower selection overhead and democratize domain adaptation when specialized target data are scarce. At the same time, target-conditioned compression introduces concrete downstream risks that practitioners must manage carefully. First, conditioning on a small target validation sample can amplify demographic, linguistic, topical, stylistic, or formatting biases already present in those examples. Second, normalized compression distance (NCD) preferentially rewards exact or near-duplicate surface patterns, which increases the risk of concentrating memorized passages, copyrighted snippets, personally identifiable information (PII), or benchmark-overlapping test items when applied to web-scale or scraped repositories. Third, because lossless NCD penalizes documents that differ in byte length from the target examples, na\"ive top-$K$ filtering can pull short off-domain boilerplate unless deduplication, length controls (or target-dictionary scoring), provenance filtering, privacy screening, and target-vs.-test decontamination checks are applied before fine-tuning. Finally, total environmental and computational cost depends on end-to-end selection plus fine-tuning across the full pipeline on common hardware, rather than selection time in isolation. All corpora and evaluation benchmarks used in this work are publicly available; the implementation used in this study (\texttt{zip-fit} \texttt{1.1.0}, Apache~2.0) enforces deterministic \texttt{gzip}/\texttt{LZ4} defaults, empty-string guards, headerless \texttt{lz4\_block}, $O(N)$ raw-\texttt{DEFLATE} \texttt{zdict} scoring, and lazy optional imports to prevent accidental uncompressed scoring.
 
 \bibliography{iclr2025_conference,references_rylan}
 \bibliographystyle{tmlr}

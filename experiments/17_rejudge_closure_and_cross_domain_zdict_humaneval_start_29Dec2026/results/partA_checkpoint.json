@@ -1,7 +1,7 @@
 {
   "items_sha256": "74f5c1473f54c7e25c9c0385e8a658fafa8a29513b38e187fc8b563b7a46f8e7",
-  "public_sha256": "692b5439d7895cbecfcda3f99ddb35d582da130f4dd74ea50c0369883f477de1",
-  "raw_sha256": "623814fa71f6a83cb43bd6e716f550a0ab8317bda287eabc0ae9756f2d2fdc76",
+  "public_sha256": "f856ff0a5e96665c889876188d7a36b315d39172156988896291c6e76f8104d4",
+  "raw_sha256": "a2b616bac7174a92d9ab730ed7a45bb42c0d5d705fe8224e9ac787e729140c23",
   "summary": {
     "G17A_parity_PASS": true,
     "faithful": {
@@ -44,8 +44,8 @@
     },
     "first_last_differences": 0,
     "parity_parsed": 120,
-    "previously_unparsed_records": 0,
-    "previously_unparsed_remaining": 434,
-    "total": 120
+    "previously_unparsed_records": 16,
+    "previously_unparsed_remaining": 418,
+    "total": 136
   }
 }

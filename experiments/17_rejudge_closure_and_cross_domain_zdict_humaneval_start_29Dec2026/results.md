@@ -19,9 +19,11 @@
 
 ## Part A — Registered cross-engine check
 
-**The prespecified parity gate passed.** The [120-row comparison](results/partA_metadata.jsonl) had 120 parsed responses. The two engines agreed on 119 (99.17%, threshold 114/120), with Cohen’s κ = 0.98291 (threshold 0.90). Of 60 original candidates, one changed from unfaithful to faithful. All 60 controls agreed. The first and last regex matches gave identical verdicts. These controls measure agreement with cached outputs, not correctness against expert labels.
+**The prespecified parity gate passed.** The [120-item parity subset](results/partA_metadata.jsonl) had 120 parsed responses. The two engines agreed on 119 (99.17%, threshold 114/120), with Cohen’s κ = 0.98291 (threshold 0.90). Of 60 original candidates, one changed from unfaithful to faithful. All 60 controls agreed. The first and last regex matches gave identical verdicts. These controls measure agreement with cached outputs, not correctness against expert labels.
 
 Pearson, Spearman and Kendall correlations were all 0.98305. Both single-measure intraclass correlations were 0.98305, mean absolute error was 0.00833 and mean bias was +0.00833 (Transformers minus vLLM, with faithful coded 1). The [checkpoint](results/partA_checkpoint.json) records both parsers and hashes. Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/harvest_partA.py` to verify the released metadata offline. The exporter joins each record to the frozen key and drops prompt and response text.
+
+As of 20:01 Central, 16/434 previously missing verdicts have been recorded in addition to the 120 parity items. All 16 parsed, including four responses longer than 512 tokens. The batches are ordered by prompt length. These counts do not estimate the recovery rate or decide any of the three Part A hypotheses.
 
 The active run uses Transformers 5.24.1 and the 2,048-token cap. The alternate same-engine watcher never produced a verdict. The first batch size (40) exceeded device memory before writing any records. The restart uses batches of 16 with the same pinned inputs, model and greedy decoding. Keep the historical caches and original failed gate unchanged. Retrieve the completed records with the following command.
 
@@ -50,13 +52,23 @@ For H17B-5 the 90% problem interval [−1.69, +0.18] lies within the prespecifie
 
 **Interpretation.** The Python reversal limits the Lean 4 claim. It cannot isolate domain as the cause because the model size, task and evaluation also differ. High overlap among short selections does not imply equal downstream performance. Even the stratified selector, which took only 9.91% of the short-instruction pool, trailed random on this split.
 
-**Provenance.** All four held-out and target identity and content digests were rechecked directly on the stored JSONL files. The remote job ended on 12-30-2026 at 00:41 Pacific. The split file matched Experiment 11 byte for byte. Replaying the original aggregation on the 24 individual result files reproduced the [cluster receipt](results/partB_humaneval_dictionary_stress_test.json) byte for byte (SHA-256 `6bb17d6951462d67996d239234602a9de2ad6e072a7f8747ee7e0285a18b0f49`). Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` from the repository root with NumPy and SciPy. The archived matrices suffice to reproduce the primary comparisons without model weights or generated code.
+**Provenance.** All four held-out and target identity and content digests were rechecked directly on the stored JSONL files. The remote job ended on 12-30-2026 at 02:41 Central. The split file matched Experiment 11 byte for byte. Replaying the original aggregation on the 24 individual result files reproduced the [cluster receipt](results/partB_humaneval_dictionary_stress_test.json) byte for byte (SHA-256 `6bb17d6951462d67996d239234602a9de2ad6e072a7f8747ee7e0285a18b0f49`). Run `python3 experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/verify_partB.py` from the repository root with NumPy and SciPy. The archived matrices suffice to reproduce the primary comparisons without model weights or generated code.
 
 ## Release verification (12-30-2026)
 
-The prior archives omitted `plots/fig_length_window_ablation.pdf` and `plots/fig_zdict_scaling.pdf`. [The builder](../../paper_latex/build_zipfit_sources.py) now compiles each manuscript twice, once from clean source and again from its own extracted archive. Both builds produced the same rendered text in each case. The DMLR and arXiv archives have 27 files each (33 pages), and the anonymous TMLR archive has 29 files (25 pages). The anonymous author block, metadata, URLs and source checks exclude identifying affiliations and project links. Ordinary citations to authors' prior work remain.
+[Light QA](qa/stanford_claude_light_12-30-2026.md) used one Stanford Claude Opus 5.5 review. Corrections distinguish the two controls, the Python encoder, the memory factors and the provenance of the selection diagnostics. The source archive check now covers editorial comments and figure metadata.
 
-The first isolated test lacked `setuptools`, which the packaging test imports. Both development extras now declare it. The source distribution and installed 1.1.0 wheel each passed 30/30 tests with the compression extras. All 31 wheel package files matched the source distribution byte for byte. No package or manuscript was submitted.
+The prior archives omitted `plots/fig_length_window_ablation.pdf` and `plots/fig_zdict_scaling.pdf`. [The builder](../../paper_latex/build_zipfit_sources.py) now compiles each manuscript twice, once from clean source and again from its own extracted archive. Both builds produced the same rendered text in each case. The DMLR and arXiv archives have 27 files each (32 pages), and the anonymous TMLR archive has 29 files (25 pages). The anonymous author block, metadata, URLs and source checks exclude identifying affiliations and project links. Ordinary citations to authors' prior work remain.
+
+Each extracted archive compiled without overfull lines or undefined references. The following SHA-256 values identify the tested local archives. The builder regenerates them from the tracked sources, with a fixed archive timestamp. Different TeX or bibliography toolchains may change the generated bibliography.
+
+| Tested source archive | SHA-256 |
+|---|---|
+| `DMLR_2026_ZipFit_v2_source.tar.gz` | `79abc0dc9b7553a1d99a37338ea455a04cf60cdee84d99de2e35ffc4e52d1d57` |
+| `arXiv_ZipFit_v3_source.tar.gz` | `91a177af93e704e23c31db2dfd6995564d02eec5783ee360567db6bf5292381e` |
+| `TMLR_2026_ZipFit_v2_anon_source.tar.gz` | `2f958a57afafde440cb6a1609195babbc84715ea89ec406061ba90019fb3f674` |
+
+The first isolated test lacked `setuptools`, which the packaging test imports. Both development extras now declare it. The source distribution and installed 1.1.0 wheel each passed 30/30 tests with the compression extras. All 31 wheel package files matched the source distribution byte for byte. The host environment skipped one optional compression test. The clean environment with both compression extras ran it. The separate number checker passed 147/147 assertions. No package or manuscript was submitted.
 
 ## Parts C1 and C2 — Selection diagnostics
 

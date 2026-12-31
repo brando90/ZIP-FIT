@@ -3,7 +3,7 @@
 **Doc link:** <https://github.com/brando90/ZIP-FIT/blob/main/experiments/17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026/CKPT_exp17.md>
 
 **Created:** 12-29-2026 19:30 CST
-**Last updated:** 12-30-2026 19:52 CST
+**Last updated:** 12-30-2026 20:01 CST
 
 ## Goal
 Test compression against length controls and audit the Lean 4 judge under the [original protocol](PREREG.md). Codex owns Wave 3 notification. No paid calls.
@@ -59,3 +59,4 @@ Confirm the historical Hugging Face token is revoked and secure coauthor approva
 - 12-30-2026 19:43 CST -- Verified all 15 shards and all four split hashes. Two empty-device checks passed 45 seconds apart. Re-judge running with 32/554 rows observed. All three extracted source archives compile. The wheel and source each passed 30/30 tests.
 - 12-30-2026 19:51 CST -- Observed 96/120 parity records. Retired the sleeping alternate watcher and verified its session closed. Rebuilt the technical report without overfull lines.
 - 12-30-2026 19:52 CST -- All 120 parity items parsed. One candidate changed and 60/60 controls agreed. Remaining work uses the separate set of 434.
+- 12-30-2026 20:01 CST -- Saved 136 unique records including 16 originally missing verdicts. Verified the exact 120-row prefix, all 25 model files and the immutable plan.
