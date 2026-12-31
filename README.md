@@ -6,6 +6,8 @@
 
 **TLDR.** On Lean 4, the Zstandard dictionary improved judged faithfulness by 1.85 percentage points over the original length control. On Python, it reduced Pass@1 by 2.20 points against its own length control. The settings differ in model size, evaluation and training data. These experiments support testing compression against length controls for each task.
 
+[Experiment 18](experiments/18_lean4_zstd_matched_control_start_31Dec2026/PREREG.md) tests whether the Lean 4 gain survives replacing the gzip length control with a random sample matched to Zstandard itself.
+
 ## Submission assessment
 
 **Readiness 7/10 for Transactions on Machine Learning Research (TMLR) #10742, major revision. Award NO.** I would submit the narrower empirical paper after author review. The same-hardware Python comparison and Lean sensitivity analysis make a credible journal contribution. The evidence does not support broad superiority or a main-track International Conference on Machine Learning (ICML) 2027 submission. These ratings are editorial judgments, not acceptance probabilities.
