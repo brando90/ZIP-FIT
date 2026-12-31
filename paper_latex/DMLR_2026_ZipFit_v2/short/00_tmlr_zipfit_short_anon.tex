@@ -1,0 +1,571 @@
+\documentclass{article}
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage{tmlr}
+\usepackage{amsmath,amssymb,booktabs,microtype,xurl,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={ZIP-FIT and the role of length in compression-based data selection},
+  pdfauthor={Anonymous authors}}
+% The bibliography escapes underscores, so use ordinary text mode for identifiers.
+\providecommand{\doi}[1]{doi: #1}
+\definecolor{lean}{HTML}{006B69}
+\definecolor{python}{HTML}{994527}
+\newcommand{\pn}{ProofNet\#}
+\newcommand{\zstd}{Zstandard}
+\newcommand{\gzip}{gzip-6}
+\newcommand{\ks}{D_{\mathrm{KS}}}
+\newcommand{\tabstart}{\small\renewcommand{\arraystretch}{1.12}}
+\emergencystretch=1.5em
+
+\begin{document}
+\title{ZIP-FIT and the role of length in\\compression-based data selection}
+\author{\name Anonymous authors}
+\maketitle
+
+\begin{abstract}
+% Motivation
+A selector that favors short examples can fit many more documents into a fixed training budget.
+% Prior assumption
+A gain over uniform sampling can therefore look like evidence that the selector recognized useful content.
+% Alternative
+We test what compression adds when a random selector can exploit the same length preference.
+% Concrete method
+ZIP-FIT ranks training documents by how well they compress with examples of the target task.
+A \zstd{} dictionary built from those examples replaces pairwise comparisons with two compressions per document.
+% Evidence. Provenance: Studies 15 and 16, results.md, Study 17, partB_humaneval_dictionary_stress_test.json, Study 18, lexical_report.json.
+We fine-tune with three seeds per selector.
+On $82$ Python problems, the dictionary lost $2.20$ percentage points against its length control ($95\%$ paired interval $[-3.60,-0.83]$).
+On $186$ Lean~4 problems, the fraction compiling and passing a model judge rose by $1.85$ points $[+0.87,+2.99]$ over a random sample matched to gzip's lengths.
+This left some length imbalance.
+Training a five-gram model on the dictionary selection improved Lean token prediction even against exact length and source matches.
+This test leaves translation quality unresolved.
+% Implication
+Ranking within narrow length ranges also gave opposite results across the two settings.
+A random sample matched for length offers a low-cost baseline for deciding whether to use compression.
+\end{abstract}
+
+\section{Introduction}
+% Provenance: Study 11, results.md, corrected evaluation.
+In one draw, a two-million-token budget covered $3{,}828$ random Python documents or $16{,}610$ selected by pairwise compression.
+Training on the compression ranking raised the mean test pass rate by $4.04$ percentage points across three seeds.
+It also replaced many full files with short programming exercises.
+
+Why should a compressor be useful at all?
+Recurring identifiers and phrases can take fewer bytes to encode together than separately.
+This idea motivates compression-based clustering and classification \citep{clusteringByCompression,jiang-etal-2023-low}.
+A selector could use such repetitions to find examples of a target task without computing neural embeddings for the source corpus.
+
+The difficulty is that two unrelated strings can save bytes just by sharing a file header.
+With short targets, even a long document in the right domain can rank below a short document in the wrong one.
+We derive a bound on this effect and test it on a controlled mixture of formal mathematics and prose.
+
+We compare two uses of compression in ZIP-FIT.
+One averages pairwise similarities to validation examples.
+The other uses those examples to build a reusable compression dictionary.
+For each approach, we ask whether its ordering helps after controlling the lengths of the selected documents.
+
+% Provenance: Studies 11, 15 and 17, results.md.
+We fine-tune Qwen2.5 models to write Python functions and translate mathematical statements into Lean~4.
+On Python, even a selector using byte lengths alone beats the original pairwise method.
+On Lean, dictionary selection within length bins improves judged faithfulness over random selection by $1.92$ points.
+
+These results separate three questions about selection.
+Can a score recognize the domain, can it improve training within that domain, and can the evaluation distinguish a useful gain from a measurement error?
+Figure~\ref{fig:comparison} summarizes the downstream evidence.
+
+\clearpage
+\section{What a compressed byte count measures}
+\label{sec:scores}
+Let $x$ be a training document, $t$ a validation example and $C(s)$ the length in bytes of a losslessly compressed string $s$.
+We concatenate the encoded bytes in the order $xt$ without a separator.
+For nonempty strings with $M=\max\{C(x),C(t)\}>0$, the similarity used by ZIP-FIT is one minus the normalized compression distance \citep{li2004similarity,clusteringByCompression},
+\begin{equation}
+s(x,t)=1-\frac{C(xt)-\min\{C(x),C(t)\}}{M}
+       =\frac{C(x)+C(t)-C(xt)}{M}.
+\label{eq:pair}
+\end{equation}
+We rank by the mean of $s(x,t)$ over the target set.
+A real compressor can depend on input order, so this score need not be symmetric.
+
+\paragraph{Why length matters.}
+Write $C(u)=h+P(u)$, where $h$ is a fixed per-stream cost and $P$ is the remaining byte count.
+The numerator in Eq.~\eqref{eq:pair} is $h+P(x)+P(t)-P(xt)$.
+Even if the two payloads compress additively, the pair receives similarity $h/M$.
+Suppose concatenation saves at most $\delta\geq0$ bytes relative to the larger compressed input, so $C(xt)\geq M-\delta$.
+Substituting this inequality gives the upper bound
+\begin{equation}
+s(x,t)\leq \frac{\min\{C(x),C(t)\}+\delta}{M}.
+\label{eq:bound}
+\end{equation}
+The bound allows for changes at block boundaries.
+When the target is much shorter than the candidate, even a strong match can receive a low score.
+% Provenance: Study 10, cpu_mechanics_results.json and Study 16, results.md, Part A.
+An empty string illustrates the role of framing.
+It occupies $20$ bytes in a gzip stream.
+Without a guard, its mean score of $0.1462$ against ProofNet validation exceeds the scores of all $30$ long Lean documents in Table~\ref{tab:mechanics}.
+We exclude empty documents.
+
+\paragraph{An alternative that shares context across targets.}
+We train a \zstd{} dictionary $D$ on the validation examples \citep{collet2021zstandard}.
+At compression level 3, we rank by the fractional saving $g(x)=[C(x)-C_D(x)]/C(x)$, where $C_D$ uses the dictionary.
+After building $D$, scoring $N$ documents of bounded length takes $O(N)$ work instead of $O(N|T|)$ for target set $T$.
+Sorting still costs $O(N\log N)$.
+For a second dictionary baseline we preload the last $32{,}768$ bytes of concatenated targets into raw DEFLATE and divide the byte saving by the uncompressed length.
+
+% Provenance: Study 10, cpu_mechanics_results.json, Study 16, results.md Part A.
+\begin{table}[H]
+\centering
+\caption{\textbf{Domain discrimination changes with document length.}
+We measure how often Lean statements outrank English prose using $185$ ProofNet validation targets.
+Area under the receiver operating characteristic curve measures ranking across the full pool.
+The last column counts Lean documents among the top $60$ in the mixed pool.}
+\label{tab:mechanics}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Scoring rule & Short pool ($372$) & Mixed pool ($276$) & Lean in top $60$ \\
+\midrule
+Framed gzip, level 1 & 1.0000 & 0.5694 & 30 \\
+Framed LZ4, level 0 & 1.0000 & 0.5694 & 30 \\
+Headerless LZ4 block & 1.0000 & 0.9982 & 59 \\
+Raw DEFLATE dictionary & 1.0000 & 1.0000 & 60 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The short pool contains $186$ ProofNet test statements and $186$ distinct prose sentences.
+The mixed pool retains $30$ short statements and all short prose and adds $30$ documents per class, each joining $15$ items.
+With gzip at level 1, short prose averages $0.1890$ against $0.0693$ for long mathematics.
+Removing the Lempel--Ziv 4 (LZ4) frame largely restores separation.
+That improvement depends on the compressor.
+Pairwise raw DEFLATE achieves only $0.5927$ in the mixed pool.
+A lexical baseline that weights character four-grams by term frequency and inverse document frequency also reaches $1.0000$.
+This comparison measures domain recognition only.
+
+\clearpage
+\section{Which length distribution should a control match?}
+\label{sec:design}
+We compare two ways to allocate a budget of two million tokens.
+The first asks whether a practitioner who prefers short training examples should pay to rank them by compression.
+The second asks whether compression helps a practitioner who wants to preserve the original range of document lengths.
+
+% Provenance: Study 11, select_and_diagnose.py, Study 15, select15.py, Study 17, select17_and_partC.py.
+\paragraph{Match the selected documents.}
+Rank all documents by score and take them in order until their token count reaches the budget.
+To make the random control, split the full pool into $20$ bins using quantiles of document length in model tokens.
+Shuffle the selected list and, for each entry, draw a random document without replacement from its bin.
+Skip exhausted bins and repeat the shuffled bin sequence as needed, up to three passes.
+Stop at the budget.
+We measure remaining imbalance by the Kolmogorov--Smirnov distance $\ks=\sup_\ell |F(\ell)-G(\ell)|$ between the empirical cumulative distributions of lengths.
+Matching bins does not guarantee identical lengths.
+
+\paragraph{Preserve the pool distribution.}
+Form $100$ bins using pool length quantiles.
+Give each bin a share of the budget proportional to its share of pool tokens.
+Rank by compression within each bin and take documents until reaching its quota.
+We compare this \emph{stratified} selection to a uniform random ordering of all documents.
+These designs produce different selections from the same scores.
+
+% Provenance: Study 15, select15.py and selection_summary.json.
+\paragraph{A neural comparison.}
+To compare with dense retrieval on Lean, we encode each document with the $110$-million-parameter \nolinkurl{bge-base-en-v1.5} model \citep{xiao2024cpack}.
+We normalize its first-token representation and average cosine similarity to the ten nearest targets.
+This uses a pretrained encoder for selection, separate from the model we fine-tune.
+
+% Provenance: Studies 11, 13, 15 and 17, PREREG.md and execution records.
+\begin{table}[H]
+\centering
+\caption{\textbf{The two fine-tuning settings.}
+Validation examples supply the targets for ranking.
+Validation and test problems are disjoint.
+The later experiments reuse these splits.}
+\label{tab:setting}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+ & Python generation & Lean~4 autoformalization \\
+\midrule
+Benchmark & HumanEval \citep{chen2021codex} & \pn{} (based on \citealt{proofnet}) \\
+Validation / test problems & $82$ / $82$ & $185$ / $186$ \\
+Source documents & $47{,}072$ & $114{,}656$ \\
+Target dictionary & $26{,}185$ bytes & $51{,}999$ bytes \\
+Base model \citep{qwen25} & Qwen2.5-1.5B & Qwen2.5-7B \\
+Samples per problem per seed & $20$, up to $384$ tokens each & $16$, up to $256$ tokens each \\
+Success for one sample & Passes unit tests & Compiles and judge accepts \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Training and generation.}
+We cap documents at $1{,}024$ tokens, append an end token and pack the stream into $1{,}024$-token blocks.
+A final selected document can overshoot its quota.
+We shuffle blocks and train for $122$ updates of $16{,}384$ tokens each ($1{,}998{,}848$ tokens).
+We adapt attention and feedforward projections using low-rank updates with rank $64$, scale parameter $128$ and dropout $0.05$.
+AdamW uses a nominal learning rate of $2\times10^{-4}$, six warmup steps and cosine decay.
+Each trained condition uses seeds $42$, $43$ and $44$.
+We sample at temperature $0.8$ and nucleus probability $0.95$.
+
+\paragraph{Paired inference.}
+For each problem we average binary outcomes over samples and seeds, then subtract the comparator mean.
+Each bootstrap draw resamples whole problems, using the same indices for both conditions.
+We report marginal $95\%$ percentile intervals and adjust two-sided bootstrap tail probabilities using Holm's procedure within each specified family.
+Intervals reflect problem variation conditional on the training runs.
+For the Python dictionary study and the Lean reanalysis, we use $B=50{,}000$ draws with seeds $20261229$ and $54321$, respectively.
+If $k$ is the smaller count of nonpositive or nonnegative differences, we report $p=\min\{1,2(k+1)/(B+1)\}$ before adjustment.
+
+\clearpage
+\section{Python generation favors the length control}
+\label{sec:python}
+% Provenance: Study 11, PREREG.md, train_and_eval.py and results.md. Study 17, results.md, Part B.
+We shuffle sorted HumanEval identifiers with seed $0$ and reserve the first half for selection.
+Each target includes a prompt and its canonical solution.
+We combine CodeParrot files with Python Code Instructions (Alpaca), remove duplicates and discard documents sharing a $13$-gram of words and punctuation with any HumanEval prompt plus solution.
+For each test problem, Pass@1 is the fraction of sampled completions that satisfy its unit tests.
+A crash or a timeout after ten seconds counts as failure.
+Each run checks the canonical solution for only the first problem.
+
+\subsection{The apparent gain depends on the comparator}
+Our first study compared ten selectors and the untuned model over three seeds.
+Our hypothesis required pairwise gzip at level 6 (\gzip{}) to beat both lexical retrieval (BM25, \citealt{robertson2009probabilistic}) and random sampling matched to \gzip{} lengths.
+An initial executor failed to load Python.
+After restoring its library path, all $82$ canonical solutions passed a separate check.
+We repeated the $33$ runs and measured $35.24\%$ for \gzip{}, $29.86\%$ for BM25 and $31.20\%$ for uniform sampling.
+The gain over BM25 was $5.39$ points $[3.64,7.24]$.
+
+The length control scored $36.24\%$, leaving a \gzip{} difference of $-1.00$ points $[-2.44,+0.43]$ (Holm $p=0.1730$).
+The joint hypothesis failed.
+Store-only gzip, which scores by byte length alone, reached $37.66\%$ and beat \gzip{} by $2.42$ points $[0.96,3.90]$ (Holm $p=0.0036$).
+We use $10{,}000$ paired draws for this first study, doubling the smaller empirical tail before Holm correction across ten \gzip{} comparisons.
+The intervals are unadjusted.
+
+\subsection{A target dictionary loses to its own length control}
+In the second study, we ran seven selectors and the untuned model on RTX A4000 devices ($24$ runs, $39{,}360$ completions).
+The untuned rate was $30.77\%$.
+All comparisons use fresh baselines.
+
+% Provenance: Study 17, partB_humaneval_dictionary_stress_test.json. All five registered contrasts.
+\begin{table}[H]
+\centering
+\caption{\textbf{All five planned Python comparisons.}
+Pass@1 rates are percentages.
+Differences in percentage points use unrounded rates for the same $82$ problems and three seeds.
+Holm correction covers the five rows.}
+\label{tab:python}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrcr@{}}
+\toprule
+Selector & Comparator & Rate & Control & Difference [95\% interval] & Holm $p$ \\
+\midrule
+Zstandard & Own length match & 33.86 & 36.06 & $-2.20\ [-3.60,-0.83]$ & 0.00360 \\
+Stratified Zstandard & Uniform random & 29.76 & 31.32 & $-1.57\ [-2.78,-0.43]$ & 0.01088 \\
+Zstandard & gzip-6 & 33.86 & 36.00 & $-2.13\ [-3.25,-1.08]$ & 0.00020 \\
+DEFLATE dictionary & gzip-6 & 30.67 & 36.00 & $-5.33\ [-7.01,-3.76]$ & 0.00020 \\
+Headerless LZ4 & gzip-6 & 35.24 & 36.00 & $-0.75\ [-1.87,+0.37]$ & 0.18936 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\zstd{} lost to its own length match in every seed, winning on $19$ problems, losing on $38$ and tying on $25$ after averaging seeds.
+The first four differences meet the registered loss criterion (Holm $p<0.05$).
+The $90\%$ interval for LZ4, $[-1.69,+0.18]$, falls within the registered $\pm2$-point equivalence margin.
+
+% Provenance: Study 17, results.md, Part C, Table 2.
+\paragraph{How much of the exercise pool remains?}
+\zstd{} selected $14{,}563$ of the $17{,}361$ available Alpaca exercises.
+Its random length match selected $14{,}034$ in seed $42$ ($\ks=0.0066$).
+Selecting so much of the same source limits how far the training sets can differ.
+Yet stratified \zstd{} used only $9.91\%$ of the exercises and also trailed uniform sampling.
+
+% Provenance: Study 14, leakage_audit.json, score correlations and overlap with HumanEval-B.
+\paragraph{Overlap before filtering.}
+Across $48{,}600$ documents, switching HumanEval halves barely changed \gzip{} rankings (Spearman $0.9994$).
+Using all $164$ targets, $846/17{,}223$ selected documents shared a test $13$-gram ($4.91\%$ versus $2.28$--$2.57\%$ for random draws).
+Within Alpaca the corresponding rates were $5.02\%$ and $4.9$--$5.7\%$.
+The shift toward exercises accounts for much of the difference.
+
+\clearpage
+\section{Lean statement generation gives a different result}
+\label{sec:lean}
+% Provenance: Studies 13 and 15, results.md, pre_audit15.json and selection_summary.json.
+We train on English mathematical statements paired with Lean~4 declarations from Herald and Lean-Workbook.
+After filtering, none of $114{,}656$ candidates contains an exact natural-language match or shares a word $13$-gram with the $186$ \pn{} test problems.
+At evaluation the model receives the natural-language statement alone.
+We report the fraction of sampled outputs that compile and the fraction that both compile and pass a model judge (judged faithfulness).
+Section~\ref{sec:judge} examines failures of these checks.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{All eleven Lean conditions.}
+Rates are percentages of sampled outputs, averaged over test problems.
+Each trained model contributes $16$ samples per problem per seed.
+Median training length is in tokens, using seed $42$ for randomized selections.
+The untuned reference uses only seed $42$.}
+\label{tab:lean}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+& & & \multicolumn{4}{c@{}}{Judged faithfulness (\%)} \\
+\cmidrule(l){4-7}
+Training selection & Median & Compile (\%) & Seed 42 & Seed 43 & Seed 44 & Mean \\
+\midrule
+Zstandard & 100 & 21.17 & 7.36 & 6.99 & 6.65 & 7.00 \\
+gzip-6 & 104 & 19.47 & 6.52 & 6.55 & 6.25 & 6.44 \\
+Stratified Zstandard & 166 & 18.93 & 5.31 & 5.91 & 6.22 & 5.81 \\
+Dense retrieval & 171 & 16.22 & 5.41 & 5.71 & 5.78 & 5.63 \\
+Store-only gzip & 94 & 17.24 & 5.31 & 5.41 & 4.97 & 5.23 \\
+Random matched to gzip-6 & 104 & 16.52 & 4.94 & 5.71 & 4.81 & 5.15 \\
+Stratified gzip-6, highest & 166 & 18.25 & 4.91 & 5.07 & 5.41 & 5.13 \\
+Residualized gzip-6 & 215 & 16.62 & 4.77 & 4.10 & 4.40 & 4.42 \\
+Uniform random & 167 & 12.66 & 4.07 & 3.43 & 4.20 & 3.90 \\
+Stratified gzip-6, lowest & 166 & 5.76 & 0.94 & 1.55 & 1.38 & 1.29 \\
+Untuned & --- & 0.50 & 0.13 & --- & --- & 0.13 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Provenance: Study 15, PREREG.md amendment A1 and results.md, Study 16, results.md, Part B.
+\begin{table}[H]
+\centering
+\caption{\textbf{All five Lean comparisons specified in a pre-results amendment.}
+Paired differences use the later $50{,}000$-draw analysis of the same outcomes.
+Wins, losses and ties compare seed-averaged judged faithfulness on each problem.
+All changes are in percentage points.}
+\label{tab:leanpaired}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcrcr@{}}
+\toprule
+Selector minus comparator & Difference [95\% interval] & Holm $p$ & Win/loss/tie & Compile \\
+\midrule
+Zstandard $-$ gzip length match & $+1.85\ [+0.87,+2.99]$ & 0.00032 & 39/10/137 & $+4.65$ \\
+Stratified Zstandard $-$ random & $+1.92\ [+0.95,+3.14]$ & 0.00020 & 36/11/139 & $+6.27$ \\
+Dense retrieval $-$ random & $+1.74\ [+0.53,+3.14]$ & 0.00744 & 27/15/144 & $+3.56$ \\
+Zstandard $-$ stratified Zstandard & $+1.19\ [+0.09,+2.43]$ & 0.06520 & 32/19/135 & $+2.24$ \\
+Dense retrieval $-$ gzip-6 & $-0.81\ [-2.08,+0.30]$ & 0.16908 & 20/32/134 & $-3.25$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\paragraph{Which hypotheses survived?}
+The original rule required a single length-adjusted method to beat both uniform random sampling and the shorter gzip length match.
+It required at least $1.5$ points, a $25\%$ relative gain with a $5\%$ floor, Holm $p<0.05$ and three positive seeds.
+Stratified \zstd{} gained just $0.66$ points $[-0.74,+2.14]$ against the shorter control.
+Regressing the gzip score on length, log length and squared log length and ranking the residuals gave only $4.42\%$ overall.
+Neither method met the joint rule.
+
+The first two rows of Table~\ref{tab:leanpaired} show gains for \emph{different} selectors against different comparators.
+Both were positive in all three seeds.
+The first uses a control sampled to match \gzip{}, leaving a length difference that matters for interpretation (Section~\ref{sec:balance}).
+The second compares similar length distributions ($\ks=0.0115$ for seed $42$).
+Ties on $139$ of $186$ problems limit the breadth of this second finding.
+Dense retrieval also improves on random selection, but its comparison with \gzip{} leaves the direction uncertain.
+
+\clearpage
+\section{What the Lean checks can establish}
+\label{sec:judge}
+% Provenance: Study 12, results.md and autoimplicit_sensitivity.json. Study 13, common.py, lean_check.py and judge.py.
+\paragraph{A valid statement can express the wrong theorem.}
+We extract one theorem or lemma declaration and replace its proof with the placeholder \texttt{by sorry}.
+Lean~4 \citep{deMoura2015lean} version 4.18 with Mathlib checks that declaration in the problem's context.
+Compilation verifies that Lean can interpret the statement.
+It establishes neither a proof nor agreement with the intended mathematics.
+In a preliminary 1.5-billion-parameter study, one of five deliberately broken controls compiled because Lean automatically introduced an undeclared identifier.
+With \texttt{autoImplicit} disabled in the 7-billion-parameter study, none of the five compiled and $177/186$ reference statements compiled.
+We retain all $186$ problems.
+
+\paragraph{A separate model checks meaning.}
+Qwen3.6-27B sees the natural-language problem, the reference declaration and the compiled candidate without selector or seed labels.
+It checks objects, hypotheses, quantifiers and conclusion, allowing renaming and equivalent restatements.
+We decode greedily with thinking disabled and a $512$-token limit.
+The judge accepted $98.4\%$ of $186$ reference self-comparisons, $0/186$ cross-problem mismatches and $1/126$ edited references designed to change meaning.
+These checks leave its error rate on plausible generated statements unknown.
+
+% Provenance: Studies 13 and 16, results.md, Study 16, run_snap_exp15_closure_audit.py.
+\paragraph{The earlier judge check failed.}
+A missing verdict counts as a failure.
+The original seven-condition study yielded $244/6{,}853$ unparsed judge responses ($3.56\%$), exceeding the registered $2\%$ limit.
+The original pairwise test therefore remains invalid.
+Across all eleven conditions, $434/11{,}278$ unique items lacked a parsed verdict, including controls and greedy generations.
+Counting repetitions in the sampled outputs instead gives $502/14{,}552$ compiled samples.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{How far could missing verdicts reduce the two Lean gains?}
+Each row minimizes one difference in judged faithfulness under the stated assignment rule.
+Intervals resample problems with those labels fixed.
+Holm correction includes all five amended comparisons separately for each rule.}
+\label{tab:missing}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcr@{}}
+\toprule
+Selector minus comparator & Missing labels & Difference [95\% interval] & Holm $p$ \\
+\midrule
+Zstandard $-$ gzip length match & Shared by item & $+1.51\ [+0.57,+2.62]$ & 0.0034 \\
+ & Separate by selector & $+1.47\ [+0.53,+2.58]$ & 0.0046 \\
+Stratified Zstandard $-$ random & Shared by item & $+1.42\ [+0.43,+2.65]$ & 0.0082 \\
+ & Separate by selector & $+1.40\ [+0.40,+2.64]$ & 0.0101 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+An item is a problem and candidate pair.
+For a common label, we count a missing item as faithful only when it occurs more often in the comparator.
+Allowing conflicting labels across selectors gives a looser bound by accepting every missing comparator output and rejecting every missing selector output.
+Both differences remain positive, but neither loose bound reaches the original $1.5$-point margin.
+These calculations do not address erroneous parsed labels.
+
+\paragraph{Evidence independent of the judge.}
+\zstd{} improves compilation by $4.65$ points $[+3.26,+6.14]$ over the gzip length match.
+Stratified \zstd{} gains $6.27$ points $[+4.41,+8.25]$ over uniform sampling.
+Thus the two training choices also change the frequency of well-formed declarations.
+
+% Provenance: Study 17, partA_checkpoint.json and results.md, Part A.
+\paragraph{Repeatability.}
+With a $2{,}048$-token limit and the same judge weights, Transformers reproduced $119/120$ parsed vLLM verdicts ($\kappa=0.983$) on a stratified sample of $60$ candidates and $60$ controls.
+One candidate changed from negative to positive, moving the accepted fraction from $50/120$ to $51/120$.
+Mean absolute error and signed bias were both $0.00833$.
+Pearson and Spearman correlations, Kendall's $\tau_b$ and the intraclass correlation for absolute agreement all round to $0.983$.
+Of the $434$ missing items, we reran only $32$ in prompt-length order.
+We draw no recovery estimate from that subset and have no independent human ratings.
+
+\clearpage
+\section{A closer look at the Lean training sets}
+\label{sec:balance}
+% Provenance: Study 15, pre_audit15.json and selection_summary.json. Study 17, partC_lean4_and_python_selection_audit.json.
+A four-token difference between medians can hide a substantial difference at the short end of a distribution.
+The shortest tenth of the full Lean pool contributes $41.25\%$ of \zstd{} documents and $34.62\%$ of the gzip length control in seed $42$.
+This matters when a budget buys many more short examples.
+The full-pool Spearman correlation between the dictionary score and token length is $-0.713$.
+
+\begin{table}[H]
+\centering
+\caption{\textbf{A control specific to the dictionary reduces length imbalance.}
+Each random sample uses the 20-bin rule from Section~\ref{sec:design}.
+Distance and Jaccard overlap (intersection divided by union of document sets) are relative to \zstd{} selection.
+Workbook gives the fraction of documents from Lean-Workbook, with the rest from Herald.}
+\label{tab:balance}
+\tabstart
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Selection & Documents & Median tokens & $\ks$ & Jaccard & Workbook \\
+\midrule
+Zstandard & 18,748 & 100 & --- & --- & 22.13\% \\
+Random matched to gzip-6, seed 42 & 18,497 & 104 & 0.0736 & 0.2482 & 19.58\% \\
+Random matched to Zstandard, seed 42 & 18,685 & 100 & 0.0081 & 0.2738 & 19.91\% \\
+Random matched to Zstandard, seed 43 & 18,692 & 100 & 0.0078 & 0.2778 & 20.12\% \\
+Random matched to Zstandard, seed 44 & 18,686 & 100 & 0.0080 & 0.2770 & 19.46\% \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% Provenance: Study 17, partC2_diversity_and_redundancy_audit.json, exploratory.
+\paragraph{Do the selected examples repeat the same material?}
+We shuffle each selection, divide its first million lexical tokens into five nonoverlapping windows, and average the fraction of unique five-grams per window.
+The fraction is $0.5391$ for \zstd{}, $0.5631$ for its own length control (seed $42$) and $0.4233$ for dense retrieval.
+In a sample of $1{,}200$ documents per method, we compare sets of up to $64$ of the smallest hashes of lowercased five-grams.
+The fractions with a neighbor at Jaccard similarity of at least $0.50$ are $2.08\%$, $1.33\%$ and $5.25\%$, respectively.
+This exploratory check measures lexical repetition within the sample.
+
+\paragraph{Close matches and broad coverage can diverge.}
+For each of the $185$ validation targets, we measure the maximum three-gram Jaccard similarity to a selected document.
+On average, \zstd{} reaches $0.1685$, ahead of stratified \zstd{} at $0.1647$.
+Conversely, assigning each document with positive overlap to its nearest target gives a more even distribution after stratification.
+Exponentiating the Shannon entropy of target shares gives $84.30$ effective targets after stratification and $54.12$ before it, out of $185$ possible.
+Neither statistic measures whether the translated statements are faithful.
+
+% Provenance: Study 18, PREREG.md (secondary tests) and results/lexical_report.json.
+\paragraph{Can the selected text help predict Lean tokens?}
+In a preregistered secondary test, we fit a five-gram language model on each selection.
+We fit one model on the \zstd{} selection and three for each random control, seven fits in total.
+The first control uses the $20$ bins above.
+The second matches document counts exactly for every combination of capped token length and source.
+For each Qwen token $x$, start with uniform probability $p$ and update $p$ to $(c(h,x)+5p)/(c(h)+5)$ for histories $h$ of zero to four tokens in order of increasing length, using within-document counts $c$.
+
+We score only the reference Lean suffix after the prompt, averaging cross-entropy over tokens within each problem, then over seeds and all $186$ problems equally.
+The mean was $5.128$ nats per token for \zstd{}, $5.380$ for the binned control and $5.367$ for the exact control.
+The reductions were $0.252$ $[0.205,0.301]$ and $0.239$ $[0.190,0.288]$, respectively, positive in every seed.
+The $95\%$ intervals use $50{,}000$ paired problem bootstrap draws.
+None of $50{,}000$ paired sign flips was as extreme in either direction, giving the minimum Holm $p=0.00004$ for both.
+The pool audit found no shared $13$-word spans with the test set.
+Shorter phrases can aid prediction without capturing the English meaning.
+
+\paragraph{Implications for fine-tuning.}
+The tighter controls in Table~\ref{tab:balance} reduce the maximum distribution gap to about eight documents per thousand at any length threshold.
+They still differ in source mix and the order of documents packed into training blocks.
+The 7B comparison against the new control remains unresolved.
+The $1.85$-point estimate in Table~\ref{tab:leanpaired} applies only to the original gzip length control.
+
+\clearpage
+\section{What transfers across the two settings?}
+% Provenance: Study 16, results.md, Part B and Study 17, results.md, Part B.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.89cm,y=0.54cm,font=\small\sffamily]
+  \foreach \x in {-5,-4,-3,-2,-1,0,1,2,3,4}{
+    \draw[black!15] (\x,0.55) -- (\x,4.55);
+    \node[below] at (\x,0.55) {$\x$};
+  }
+  \draw[black!65] (0,0.55) -- (0,4.55);
+  \node[anchor=west,font=\small\sffamily\bfseries] at (-12.0,5.25) {Selector minus comparator};
+  \node[font=\small\sffamily\bfseries] at (-0.5,5.25) {Difference in percentage points};
+  \foreach \y/\l/\m/\r/\c/\lab in {
+    4/-3.60/-2.20/-0.83/python/{Python \quad Zstandard $-$ own length match},
+    3/-2.78/-1.57/-0.43/python/{Python \quad Stratified Zstandard $-$ random},
+    2/0.87/1.85/2.99/lean/{Lean 4 \quad Zstandard $-$ gzip length match},
+    1/0.95/1.92/3.14/lean/{Lean 4 \quad Stratified Zstandard $-$ random}}{
+    \node[anchor=west] at (-12.0,\y) {\lab};
+    \draw[\c,line width=1.05pt] (\l,\y) -- (\r,\y);
+    \draw[\c,line width=1.05pt] (\l,\y-0.12) -- (\l,\y+0.12) (\r,\y-0.12) -- (\r,\y+0.12);
+    \fill[\c] (\m,\y) circle (2.55pt);
+  }
+  \node[anchor=west] at (-5.15,-0.67) {Favors comparator};
+  \node[anchor=east] at (4.15,-0.67) {Favors selector};
+\end{tikzpicture}
+\caption{\textbf{A change of sign across settings.}
+Points and $95\%$ problem intervals show changes in Python Pass@1 ($82$ problems) or Lean judged faithfulness ($186$ problems).
+Only the stratified rows follow the same comparison design.
+The model size, corpus and success criteria change together.}
+\label{fig:comparison}
+\end{figure}
+
+\paragraph{How much depends on the training runs?}
+The problem intervals in Figure~\ref{fig:comparison} hold training seeds fixed.
+In an exploratory analysis we resample seeds as well as problems, keeping methods paired.
+For Python the intervals widen to $[-4.63,-0.10]$ for the dictionary and $[-3.48,+0.18]$ for its stratified version.
+The latter includes zero.
+The corresponding Lean intervals are $[+0.69,+3.21]$ and $[+0.71,+3.33]$.
+Only three seeds inform this analysis.
+We cannot isolate a causal effect of the programming language or generalize to new model families.
+
+% Provenance: Study 15, selection_summary.json. Studies 12 and 16, results.md, timing records.
+\paragraph{Scoring time and training outcomes.}
+Building the dictionary and scoring the Lean pool took $0.995$ seconds on one processor thread.
+Pairwise \gzip{} scoring took $12.40$ seconds with $128$ workers, and dense retrieval took $147.2$ seconds on one graphics processor.
+These are single measurements of different implementations on different hardware.
+They exclude fine-tuning, generation and verification.
+The shorter scoring time leaves open whether a practitioner should switch from \gzip{}.
+On Lean, the exploratory \zstd{} advantage over \gzip{} was $0.56$ points $[-0.27,+1.42]$.
+On Python the dictionary lost $2.13$ points to \gzip{} (Table~\ref{tab:python}).
+
+% Provenance: 05_efficient.tex, legacy convergence curves and HumanEval denominator audit.
+\paragraph{Scope of the evidence.}
+In our earlier mixed web and domain corpora, ZIP-FIT reached the minimum target cross-entropy of importance resampling \citep{dsir} with $13.79$--$85.11\%$ fewer training tokens across five model--task pairs.
+Those curves measured prediction loss.
+The original single-seed execution evaluation included $82$ selection targets among $164$ test problems.
+We therefore base our conclusions on the comparisons with disjoint selection and test problems.
+We knew prior outcomes on these splits when planning the later experiments, which limits the independence of the evidence.
+
+\subsection*{Broader impact}
+A small target sample can amplify the style, language and source biases of its authors.
+Ranking by repeated text may also concentrate private or copyrighted material.
+Checking provenance and overlap before ranking is particularly important when many short examples fit the budget.
+
+\subsection*{Conclusion}
+A dictionary makes compression-based selection inexpensive in our measurements.
+For a fixed training budget, its downstream value depends on the alternative.
+On Python a random length match performed better.
+On Lean, ranking within length bins improved judged faithfulness over random selection, with the quality of that judgment still an open question.
+
+\clearpage
+\bibliography{iclr2025_conference,references_rylan}
+\bibliographystyle{tmlr}
+\end{document}

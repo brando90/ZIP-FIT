@@ -86,6 +86,8 @@ def build(directory, stem):
     check("??" not in text and "TBD" not in text and "XXXX" not in text, "unresolved text")
     check("33.86" in text and "0.00360" in text and "0.18936" in text, "missing Python results")
     check("119/120" in text and "0.983" in text, "missing agreement check")
+    check(all(v in text for v in ("5.128", "5.380", "5.367", "0.239", "0.00004")),
+          "missing matched lexical contrasts")
     first = text.split("\f")[0]
     if stem == TMLR:
         meta = subprocess.check_output(["pdfinfo", "-url", pdf]).decode()

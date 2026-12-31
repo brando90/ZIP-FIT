@@ -41,6 +41,14 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def verify_history(old, manifest=HERE / "exp15.sha256"):
+    """Reject edits to the comparator, including a changed prefix in both trees."""
+    for line in manifest.read_text().splitlines():
+        expected, name = line.split("  ", 1)
+        require(sha256((old / name).read_bytes()).hexdigest() == expected,
+                f"modified Experiment 15 input: {name}")
+
+
 def unique_object(pairs):
     record = dict(pairs)
     require(len(pairs) == len(record), "duplicate JSON field")
@@ -243,6 +251,9 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
+    verify_history(args.exp15_out)
+    require((args.out / "selection_audit.json").read_bytes() ==
+            (HERE / "results/selection_audit.json").read_bytes(), "modified selection audit")
     result = aggregate(args.exp15_out, args.out)
     payload = json.dumps(result, indent=2, allow_nan=False) + "\n"
     with args.output.open("x", encoding="utf-8") as f:

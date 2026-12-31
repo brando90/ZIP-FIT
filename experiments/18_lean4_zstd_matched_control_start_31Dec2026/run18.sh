@@ -26,6 +26,7 @@ cd "$W"
 stage=${1:?check, train, compile or judge}
 echo "stage=$stage pid=$$ host=$(hostname) time=$(date -u +%FT%TZ)"
 args=(--exp15-out "$old" --lengths "$lengths" --out "$out")
+(cd "$old"; sha256sum -c "$here/exp15.sha256")
 if [[ $stage == check ]]; then
     "$py" "$here/prepare.py" "${args[@]}"
     cmp "$out/selection_audit.json" "$here/results/selection_audit.json"

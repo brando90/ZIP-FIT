@@ -1,0 +1,47 @@
+%% title: Zstandard improves local Lean token prediction under exact matching
+%% result-date: 12-31-2026
+%% result-time: 01:38
+%% experiment: 18_lean4_zstd_matched_control_start_31Dec2026
+%% headline: With training length and source counts held fixed, a five-gram model trained on the Zstandard selection reduced reference loss by $0.239$ nats per token on $186$ ProofNet\# problems.
+
+\subsection*{Bottom line}
+The primary test of judged faithfulness after Qwen2.5-7B fine-tuning remains unresolved.
+The secondary tests isolate local token prediction.
+
+\subsection*{Results}
+% Source: Experiment 18 results/lexical_report.json, program revision a15a83e.
+Loss is mean negative log probability in nats per token, averaged first within each problem and then across the three control draws and problems.
+The Zstandard model scored $5.128$.
+A positive difference means lower loss for Zstandard.
+
+\FitWidth{\begin{tabular}{@{}lrrcrr@{}}
+\toprule
+Random control & Loss & Difference & 95\% interval & Wins / 186 & Holm $p$ \\
+\midrule
+20 length bins & 5.380 & 0.252 & $[0.205,0.301]$ & 148 & 0.00004 \\
+Exact length and source & 5.367 & 0.239 & $[0.190,0.288]$ & 146 & 0.00004 \\
+\bottomrule
+\end{tabular}}
+
+The per-seed reductions were $0.277$, $0.216$, $0.263$ for the binned control and $0.236$, $0.229$, $0.251$ for the exact control.
+Both comparisons met the registered criteria.
+None of $50{,}000$ paired sign flips was as extreme in either direction, giving the minimum Holm-adjusted $p=2/50{,}001$.
+Intervals use $50{,}000$ paired problem bootstrap samples with fixed training sets.
+
+\subsection*{Caveats}
+The pool audit found no shared $13$-word spans with the test set.
+Shorter fragments can help five-gram models predict syntax without capturing the English meaning.
+Both comparisons share a treatment and a known test panel.
+The neural gain of $1.85$ percentage points in Experiment~15 used a control matched to gzip.
+
+\subsection*{Methods, model and reproducibility}
+One fixed selection and two controls with seeds $42$--$44$ gave seven fits.
+Each scored $13{,}883$ reference tokens from the Qwen tokenizer.
+We counted within-document transitions for histories of zero to four tokens, smoothing each order with five observations' worth of probability from the preceding order, starting from a uniform distribution.
+Each exact control retained the source counts at each length, totaling $14{,}600$ Herald and $4{,}148$ Lean-Workbook documents ($2{,}000{,}041$ tokens).
+It shared $8{,}239$--$8{,}292$ documents with Zstandard.
+
+See the \href{https://github.com/brando90/ZIP-FIT/commit/5df13bd66c798c5153e6f16f8f6059ee6837661e}{preregistration},
+\href{https://github.com/brando90/ZIP-FIT/commit/4ceb8f13e7f2c505ac1b2c2fe2a07cd8df8306f7}{data},
+\href{https://github.com/brando90/ZIP-FIT/blob/main/experiments/18_lean4_zstd_matched_control_start_31Dec2026/results.md}{results}
+and \href{https://docs.google.com/document/d/1ieB9u0YtNcj7OsyedxpT_1OgF9kTjIxICyaQjUvwTyg/edit?tab=t.a3b7sbqglmer}{Google Doc}.

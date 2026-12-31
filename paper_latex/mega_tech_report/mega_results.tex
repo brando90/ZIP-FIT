@@ -13,6 +13,7 @@
 9 & 12-29-2026 & 17 & A dedicated length match reduced the Lean 4 distribution gap from $0.0736$ to $0.0078$--$0.0081$. The dictionary covered $83.88\%$ of the Python instruction pool. \\
 10 & 12-30-2026 & 17 & Zstandard scored $33.86\%$ versus $36.06\%$ for matched random on $82$ held-out HumanEval tasks. Four of five preregistered comparisons were significantly negative. \\
 11 & 12-30-2026 & 17 & The two inference engines agreed on $119/120$ previously parsed items ($\kappa=0.983$). This check cannot resolve the $434$ originally missing verdicts. \\
+12 & 12-31-2026 & 18 & With training length and source counts held fixed, a five-gram model trained on the Zstandard selection reduced reference loss by $0.239$ nats per token on $186$ ProofNet\# problems. \\
 \bottomrule
 \end{longtable}
 
@@ -70,3 +71,8 @@
 \section{How often did the Lean 4 judge repeat its verdict?}
 \ResultMeta{11}{17}{12-30-2026 19:52}{17_rejudge_closure_and_cross_domain_zdict_humaneval_start_29Dec2026}
 \input{results/17_lean4_cross_engine_agreement}
+
+\clearpage
+\section{Zstandard improves local Lean token prediction under exact matching}
+\ResultMeta{12}{18}{12-31-2026 01:38}{18_lean4_zstd_matched_control_start_31Dec2026}
+\input{results/18_matched_lean_prediction}

@@ -169,3 +169,20 @@ def test_corruption_stops_before_inference(panel, fault, monkeypatch):
     gen.write_text(json.dumps(obj))
     with pytest.raises((ValueError, FileNotFoundError)):
         h.aggregate(*panel)
+
+
+def test_historical_manifest_detects_synchronized_edits(tmp_path):
+    old, new = tmp_path / "old", tmp_path / "new"
+    for root in (old, new):
+        (root / "lean").mkdir(parents=True)
+    path = "lean/compile_cache.jsonl"
+    original = lines([dict(key="b" * 64, ok=True, rc=0)])
+    manifest = tmp_path / "history.sha256"
+    manifest.write_text(f"{sha256(original).hexdigest()}  {path}\n")
+    (old / path).write_bytes(original)
+    h.verify_history(old, manifest)
+    for root in (old, new):
+        (root / path).write_bytes(lines([dict(key="b" * 64, ok=False, rc=1)]))
+    h.cache(old, new, path)  # The two files still agree.
+    with pytest.raises(ValueError, match="modified Experiment 15 input"):
+        h.verify_history(old, manifest)
