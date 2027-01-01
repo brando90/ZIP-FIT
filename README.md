@@ -10,6 +10,8 @@
 
 [Experiment 19](experiments/19_lean4_matched_control_readiness_start_31Dec2026/results.md) verifies the selections, token budgets and evaluation identities needed to test whether compression-based selection improves Lean 4 fine-tuning beyond its own length profile.
 
+[Experiment 20](experiments/20_lean4_lexical_length_sensitivity_start_01Jan2027/PREREG.md) tests whether long Lean 4 statements account for the lexical gain from selecting training data with the Zstandard dictionary against its matched controls.
+
 ## Submission assessment
 
 **Transactions on Machine Learning Research (TMLR) #10742 major revision, 7/10. International Conference on Machine Learning (ICML) 2027 main track, 4/10. Award NO.** I would pursue the narrower journal revision after author review. It shows why compression needs length controls and where it fails. The positive neural comparison comes from one benchmark with an imperfect judge and a mismatched control. The Python reversal rules out a general recommendation. These are editorial readiness scores, not probabilities.
