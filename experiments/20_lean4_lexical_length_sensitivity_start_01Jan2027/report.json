@@ -1,0 +1,402 @@
+{
+  "bootstrap": {
+    "draws": 50000,
+    "percentile_95_intervals": {
+      "20bin": {
+        "equal_problem": [
+          0.20437336088465696,
+          0.3008105524803043
+        ],
+        "suffix_token_weighted": [
+          0.22523916457534526,
+          0.32485031031729605
+        ],
+        "weighted_minus_equal": [
+          0.004718513043216957,
+          0.040499495043289035
+        ]
+      },
+      "20bin_minus_exact": {
+        "equal_problem": [
+          -0.014639893662042323,
+          0.04169439534583871
+        ],
+        "suffix_token_weighted": [
+          -0.020242661042197872,
+          0.03674829353357951
+        ]
+      },
+      "exact": {
+        "equal_problem": [
+          0.1903646944099489,
+          0.28733903628807167
+        ],
+        "suffix_token_weighted": [
+          0.21476144131969288,
+          0.3182079037777147
+        ],
+        "weighted_minus_equal": [
+          0.008051009306432664,
+          0.048322401307826786
+        ]
+      }
+    },
+    "seed": 20261231
+  },
+  "comparisons": {
+    "20bin": {
+      "control_loss": {
+        "equal_problem": 5.380450581739335,
+        "suffix_token_weighted": 5.33605971609122
+      },
+      "equal_problem": 0.2522722633770932,
+      "leave_one_control_seed_out": {
+        "by_omitted_seed": {
+          "42": {
+            "equal_problem": 0.23998303864744092,
+            "suffix_token_weighted": 0.2574532933925452
+          },
+          "43": {
+            "equal_problem": 0.2701627903551706,
+            "suffix_token_weighted": 0.3003663163315277
+          },
+          "44": {
+            "equal_problem": 0.24667096112866804,
+            "suffix_token_weighted": 0.266204307578877
+          }
+        },
+        "range": {
+          "equal_problem": [
+            0.23998303864744092,
+            0.2701627903551706
+          ],
+          "suffix_token_weighted": [
+            0.2574532933925452,
+            0.3003663163315277
+          ]
+        }
+      },
+      "leave_one_problem_out_range": {
+        "equal_problem": [
+          0.24722859455281185,
+          0.2584080512137623
+        ],
+        "suffix_token_weighted": [
+          0.26760129631830376,
+          0.2794456090284636
+        ]
+      },
+      "losses": 38,
+      "per_seed": {
+        "42": {
+          "equal_problem": 0.2768507128363977,
+          "suffix_token_weighted": 0.3091173305178595
+        },
+        "43": {
+          "equal_problem": 0.21649120942093836,
+          "suffix_token_weighted": 0.22329128463989448
+        },
+        "44": {
+          "equal_problem": 0.2634748678739435,
+          "suffix_token_weighted": 0.29161530214519593
+        }
+      },
+      "problems": 186,
+      "quartiles": [
+        {
+          "equal_problem": 0.13942750050675837,
+          "losses": 15,
+          "problems": 47,
+          "suffix_token_weighted": 0.1505802404219226,
+          "suffix_tokens": 1975,
+          "ties": 0,
+          "wins": 32
+        },
+        {
+          "equal_problem": 0.2691695040849738,
+          "losses": 11,
+          "problems": 48,
+          "suffix_token_weighted": 0.2682465024256613,
+          "suffix_tokens": 2832,
+          "ties": 0,
+          "wins": 37
+        },
+        {
+          "equal_problem": 0.31136111447663195,
+          "losses": 8,
+          "problems": 45,
+          "suffix_token_weighted": 0.31825243183731006,
+          "suffix_tokens": 3599,
+          "ties": 0,
+          "wins": 37
+        },
+        {
+          "equal_problem": 0.2921339590607502,
+          "losses": 4,
+          "problems": 46,
+          "suffix_token_weighted": 0.2941112730972617,
+          "suffix_tokens": 5477,
+          "ties": 0,
+          "wins": 42
+        }
+      ],
+      "suffix_token_weighted": 0.2746746391009833,
+      "suffix_tokens": 13883,
+      "tails": {
+        "longest_1": {
+          "minimum_length_included": 173,
+          "problems": 1,
+          "remaining_panel": {
+            "equal_problem": 0.25019847706614984,
+            "losses": 38,
+            "problems": 185,
+            "suffix_token_weighted": 0.2701162204371242,
+            "suffix_tokens": 13710,
+            "ties": 0,
+            "wins": 147
+          },
+          "signed_nats_share": 0.028850182577342807,
+          "suffix_tokens": 173
+        },
+        "longest_10": {
+          "minimum_length_included": 135,
+          "problems": 10,
+          "remaining_panel": {
+            "equal_problem": 0.24815828680874882,
+            "losses": 37,
+            "problems": 176,
+            "suffix_token_weighted": 0.2684497969060727,
+            "suffix_tokens": 12339,
+            "ties": 0,
+            "wins": 139
+          },
+          "signed_nats_share": 0.13135733297493582,
+          "suffix_tokens": 1544
+        },
+        "longest_5": {
+          "minimum_length_included": 151,
+          "problems": 5,
+          "remaining_panel": {
+            "equal_problem": 0.25205574991334256,
+            "losses": 37,
+            "problems": 181,
+            "suffix_token_weighted": 0.27494513043954194,
+            "suffix_tokens": 13069,
+            "ties": 0,
+            "wins": 144
+          },
+          "signed_nats_share": 0.05770583023449067,
+          "suffix_tokens": 814
+        },
+        "longest_quartile": {
+          "minimum_length_included": 93,
+          "problems": 46,
+          "remaining_panel": {
+            "equal_problem": 0.23917484908103448,
+            "losses": 34,
+            "problems": 140,
+            "suffix_token_weighted": 0.26201053674580643,
+            "suffix_tokens": 8406,
+            "ties": 0,
+            "wins": 106
+          },
+          "signed_nats_share": 0.42242783341125395,
+          "suffix_tokens": 5477
+        }
+      },
+      "ties": 0,
+      "weighted_minus_equal": 0.02240237572389009,
+      "wins": 148
+    },
+    "exact": {
+      "control_loss": {
+        "equal_problem": 5.367047489287042,
+        "suffix_token_weighted": 5.328160123964315
+      },
+      "equal_problem": 0.23886917092480012,
+      "leave_one_control_seed_out": {
+        "by_omitted_seed": {
+          "42": {
+            "equal_problem": 0.24037017085073334,
+            "suffix_token_weighted": 0.2654913055618339
+          },
+          "43": {
+            "equal_problem": 0.2436312488621175,
+            "suffix_token_weighted": 0.2748051662314086
+          },
+          "44": {
+            "equal_problem": 0.23260609306154947,
+            "suffix_token_weighted": 0.260028669128992
+          }
+        },
+        "range": {
+          "equal_problem": [
+            0.23260609306154947,
+            0.2436312488621175
+          ],
+          "suffix_token_weighted": [
+            0.260028669128992,
+            0.2748051662314086
+          ]
+        }
+      },
+      "leave_one_problem_out_range": {
+        "equal_problem": [
+          0.23339089799926585,
+          0.2444823616665835
+        ],
+        "suffix_token_weighted": [
+          0.2590415518143079,
+          0.2731254694311933
+        ]
+      },
+      "losses": 40,
+      "per_seed": {
+        "42": {
+          "equal_problem": 0.23586717107293362,
+          "suffix_token_weighted": 0.2693425297985666
+        },
+        "43": {
+          "equal_problem": 0.22934501505016533,
+          "suffix_token_weighted": 0.2507148084594173
+        },
+        "44": {
+          "equal_problem": 0.2513953266513014,
+          "suffix_token_weighted": 0.28026780266425055
+        }
+      },
+      "problems": 186,
+      "quartiles": [
+        {
+          "equal_problem": 0.1435686004151916,
+          "losses": 14,
+          "problems": 47,
+          "suffix_token_weighted": 0.16066101542352196,
+          "suffix_tokens": 1975,
+          "ties": 0,
+          "wins": 33
+        },
+        {
+          "equal_problem": 0.2484254921664675,
+          "losses": 10,
+          "problems": 48,
+          "suffix_token_weighted": 0.2506846374607213,
+          "suffix_tokens": 2832,
+          "ties": 0,
+          "wins": 38
+        },
+        {
+          "equal_problem": 0.2589798960061007,
+          "losses": 11,
+          "problems": 45,
+          "suffix_token_weighted": 0.26526116525166976,
+          "suffix_tokens": 3599,
+          "ties": 0,
+          "wins": 34
+        },
+        {
+          "equal_problem": 0.30659614409204006,
+          "losses": 5,
+          "problems": 46,
+          "suffix_token_weighted": 0.314354326209631,
+          "suffix_tokens": 5477,
+          "ties": 0,
+          "wins": 41
+        }
+      ],
+      "suffix_token_weighted": 0.26677504697407817,
+      "suffix_tokens": 13883,
+      "tails": {
+        "longest_1": {
+          "minimum_length_included": 173,
+          "problems": 1,
+          "remaining_panel": {
+            "equal_problem": 0.23540552664431344,
+            "losses": 40,
+            "problems": 185,
+            "suffix_token_weighted": 0.2590415518143079,
+            "suffix_tokens": 13710,
+            "ties": 0,
+            "wins": 145
+          },
+          "signed_nats_share": 0.04108887064724227,
+          "suffix_tokens": 173
+        },
+        "longest_10": {
+          "minimum_length_included": 135,
+          "problems": 10,
+          "remaining_panel": {
+            "equal_problem": 0.23025592841080836,
+            "losses": 39,
+            "problems": 176,
+            "suffix_token_weighted": 0.25062724252290397,
+            "suffix_tokens": 12339,
+            "ties": 0,
+            "wins": 137
+          },
+          "signed_nats_share": 0.16501300489492388,
+          "suffix_tokens": 1544
+        },
+        "longest_5": {
+          "minimum_length_included": 151,
+          "problems": 5,
+          "remaining_panel": {
+            "equal_problem": 0.23595818209192204,
+            "losses": 39,
+            "problems": 181,
+            "suffix_token_weighted": 0.26092469083692194,
+            "suffix_tokens": 13069,
+            "ties": 0,
+            "wins": 142
+          },
+          "signed_nats_share": 0.07927696886293331,
+          "suffix_tokens": 814
+        },
+        "longest_quartile": {
+          "minimum_length_included": 93,
+          "problems": 46,
+          "remaining_panel": {
+            "equal_problem": 0.21661602259842125,
+            "losses": 35,
+            "problems": 140,
+            "suffix_token_weighted": 0.23577436741505808,
+            "suffix_tokens": 8406,
+            "ties": 0,
+            "wins": 105
+          },
+          "signed_nats_share": 0.46487228375899736,
+          "suffix_tokens": 5477
+        }
+      },
+      "ties": 0,
+      "weighted_minus_equal": 0.02790587604927805,
+      "wins": 146
+    }
+  },
+  "loss_values": 1302,
+  "problems": 186,
+  "quartile_cutoffs": [
+    {
+      "length": 49,
+      "problems_at_cutoff": 8
+    },
+    {
+      "length": 69,
+      "problems_at_cutoff": 3
+    },
+    {
+      "length": 92,
+      "problems_at_cutoff": 3
+    }
+  ],
+  "source_receipt_sha256": {
+    "lexical_losses.json": "81488ad5ce1d11c49f5171f581410d986fc07673b16a4c35a798cd8623a8e550",
+    "lexical_report.json": "94f38fda2db2f31ceec401ea84f40cb6d75cbd8baa2b1cc4022182162e1effe6"
+  },
+  "source_revision": "98bcbe5960e7bf80e74a8bfadde08029a559f594",
+  "suffix_tokens_per_fit": 13883,
+  "treatment_loss": {
+    "equal_problem": 5.1281783183622425,
+    "suffix_token_weighted": 5.061385076990238
+  }
+}
